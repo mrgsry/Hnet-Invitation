@@ -28,6 +28,7 @@ class Order extends Model
         'unique_amount',
         'admin_note',
         'paid_at',
+        'review_reminded_at',
     ];
 
     protected function casts(): array
@@ -39,6 +40,7 @@ class Order extends Model
             'verified_at' => 'datetime',
             'expires_at' => 'datetime',
             'paid_at' => 'datetime',
+            'review_reminded_at' => 'datetime',
         ];
     }
 

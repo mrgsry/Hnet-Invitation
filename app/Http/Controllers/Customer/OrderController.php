@@ -4,16 +4,14 @@ namespace App\Http\Controllers\Customer;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Customer\OrderStoreRequest;
-use App\Models\Invitation;
 use App\Models\Order;
 use App\Models\Template;
+use App\Services\OrderService;
 use App\Services\SettingService;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Str;
 
 /**
  * Pemesanan & pembayaran (docs/07 §2): order + undangan draft, kode unik
@@ -21,18 +19,20 @@ use Illuminate\Support\Str;
  */
 class OrderController extends Controller
 {
+    public function __construct(private OrderService $orders) {}
+
     public function create(Template $template): View
     {
         abort_unless($template->is_active, 404);
 
         $price = (float) ($template->discount_price ?? $template->price);
-        $assistedFee = (float) SettingService::get('service.assisted_fee', '0');
+        $assistedFee = $template->is_free_trial ? 0.0 : $this->orders->assistedFee();
 
         return view('customer.orders.create', [
             'template' => $template,
             'price' => $price,
-            'assistedFee' => $template->is_free_trial ? 0.0 : $assistedFee,
-            'expireHours' => (int) SettingService::get('payment.expire_hours', '24'),
+            'assistedFee' => $assistedFee,
+            'expireHours' => $this->orders->expireHours(),
         ]);
     }
 
@@ -56,45 +56,18 @@ class OrderController extends Controller
         }
 
         $validated = $request->validated();
-        $isTrial = (bool) $template->is_free_trial;
 
-        // Mode assisted tidak tersedia untuk trial (gratis, tanpa pengerjaan tim).
-        $mode = $isTrial ? 'self_service' : $validated['setup_mode'];
-        $assistedFee = ($mode === 'assisted') ? (float) SettingService::get('service.assisted_fee', '0') : 0.0;
-        $price = $isTrial ? 0.0 : (float) ($template->discount_price ?? $template->price);
-        $amount = round($price + $assistedFee, 2);
-
-        $order = DB::transaction(function () use ($user, $template, $validated, $mode, $amount, $assistedFee, $isTrial): Order {
-            $order = Order::create([
-                'order_code' => $this->generateOrderCode(),
-                'user_id' => $user->getKey(),
-                'template_id' => $template->getKey(),
-                'setup_mode' => $mode,
-                'status' => $isTrial ? 'active' : 'pending',
-                'amount' => $amount,
-                'assisted_fee' => $assistedFee,
-                'work_status' => 'todo',
-                'unique_amount' => $isTrial ? null : $this->generateUniqueAmount($amount),
-                'expires_at' => $isTrial ? null : now()->addHours((int) SettingService::get('payment.expire_hours', '24')),
-                'notes' => $validated['notes'] ?? null,
-            ]);
-
-            // Undangan draft dibuat bersamaan order — editor terbuka sejak dibayar.
-            Invitation::create([
-                'user_id' => $user->getKey(),
-                'template_id' => $template->getKey(),
-                'order_id' => $order->getKey(),
-                'title' => $validated['title'],
-                'slug' => $this->generateSlug((string) $validated['title']),
-                'status' => 'draft',
-            ]);
-
-            return $order;
-        });
+        $order = $this->orders->create(
+            $user,
+            $template,
+            (string) $validated['title'],
+            (string) $validated['setup_mode'],
+            $validated['notes'] ?? null,
+        );
 
         return redirect()->route('customer.order.show', $order)->with(
             'status',
-            $isTrial
+            $template->is_free_trial
                 ? 'Undangan trial siap! Anda bisa langsung mengedit dan mempublikasikannya.'
                 : 'Pesanan dibuat — transfer sesuai nominal unik di bawah, lalu unggah bukti pembayaran.'
         );
@@ -168,19 +141,7 @@ class OrderController extends Controller
             'setup_mode' => ['required', 'in:self_service,assisted'],
         ]);
 
-        $assistedFee = ($validated['setup_mode'] === 'assisted')
-            ? (float) SettingService::get('service.assisted_fee', '0')
-            : 0.0;
-
-        $template = $order->template;
-        $amount = round(($template ? (float) ($template->discount_price ?? $template->price) : 0.0) + $assistedFee, 2);
-
-        $order->forceFill([
-            'setup_mode' => $validated['setup_mode'],
-            'assisted_fee' => $assistedFee,
-            'amount' => $amount,
-            'unique_amount' => $this->generateUniqueAmount($amount),
-        ])->save();
+        $this->orders->applyMode($order, $validated['setup_mode']);
 
         return back()->with('status', 'Mode layanan diperbarui — nominal transfer menyesuaikan.');
     }
@@ -188,54 +149,5 @@ class OrderController extends Controller
     private function authorizeOrder(Request $request, Order $order): void
     {
         abort_unless($order->user_id === $request->user()?->getKey(), 404);
-    }
-
-    private function generateOrderCode(): string
-    {
-        do {
-            $code = 'INV-'.now()->format('Ymd').'-'.Str::upper(Str::random(4));
-        } while (Order::query()->where('order_code', $code)->exists());
-
-        return $code;
-    }
-
-    /**
-     * Nominal + kode unik 3 digit untuk pencocokan transfer (docs/02 §11):
-     * loop hingga belum dipakai order yang masih menunggu/menunggu verifikasi.
-     */
-    private function generateUniqueAmount(float $amount): float
-    {
-        for ($attempt = 0; $attempt < 20; $attempt++) {
-            $candidate = round($amount + random_int(1, 998), 2);
-
-            $taken = Order::query()
-                ->whereIn('status', ['pending', 'waiting_verification'])
-                ->where('unique_amount', $candidate)
-                ->exists();
-
-            if (! $taken) {
-                return $candidate;
-            }
-        }
-
-        return round($amount + random_int(1, 998), 2);
-    }
-
-    /**
-     * Slug {nama}-{random6}, regenerasi hingga unik (docs/02 §11).
-     */
-    private function generateSlug(string $title): string
-    {
-        $base = Str::slug($title) ?: 'undangan';
-
-        for ($attempt = 0; $attempt < 5; $attempt++) {
-            $candidate = $base.'-'.Str::lower(Str::random(6));
-
-            if (! Invitation::query()->where('slug', $candidate)->exists()) {
-                return $candidate;
-            }
-        }
-
-        return $base.'-'.Str::lower(Str::random(6)).now()->format('s');
     }
 }

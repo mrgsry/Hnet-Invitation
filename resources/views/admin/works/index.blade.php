@@ -19,6 +19,9 @@
                                 <p class="text-xs text-gray-400">
                                     Tenggat 24 jam kerja sejak dibayar: {{ $order->paid_at?->copy()->addWeekday()?->format('d M Y H:i') ?? '—' }} ·
                                     brief {{ filled($order->brief?->child_name) ? 'terisi' : 'belum terisi' }}
+                                    @if (filled($order->review_reminded_at))
+                                        · <span class="font-medium text-amber-600">diingatkan {{ $order->review_reminded_at->format('d M Y, H:i') }}</span>
+                                    @endif
                                 </p>
                             </div>
                             <div class="flex items-center gap-3">
