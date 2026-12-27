@@ -125,7 +125,7 @@ Jalankan `php artisan storage:link` setelah setup. Nama file disimpan `Str::rand
 - Akses via virtual host ke folder `public/` (disarankan) **atau** `http://localhost/khitan-invitation/public`.
 - `.env` inti:
   ```env
-  APP_NAME=KhitanInvitation
+  APP_NAME=HnetInvitation
   APP_URL=http://localhost/khitan-invitation/public
   APP_LOCALE=id
   APP_TIMEZONE=Asia/Jakarta

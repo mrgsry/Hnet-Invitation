@@ -1,4 +1,4 @@
-# 📚 Dokumentasi Produk — KhitanInvitation SaaS
+# 📚 Dokumentasi Produk — HnetInvitation SaaS
 
 > Model bisnis: **SaaS dua jalur — Self-Service & Dibantu Admin** · Stack: **Laravel 12 · PHP 8.2+ · MySQL (XAMPP) · Tailwind CSS v4**
 > Status dokumen: Disetujui — acuan tunggal (single source of truth) implementasi.

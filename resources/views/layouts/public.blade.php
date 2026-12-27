@@ -4,8 +4,8 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>@yield('title', SettingService::get('site.meta_title', 'KhitanInvitation — Undangan Digital Khitanan'))</title>
-    <meta name="description" content="@yield('meta_description', SettingService::get('site.meta_description', 'Undangan digital khitanan elegan: pilih template, isi editor tanpa kode, bagikan link personal per tamu.'))">
+    <title>@yield('title', SettingService::get('site.meta_title', 'HnetInvitation — Undangan Digital untuk Momen Berkesan'))</title>
+    <meta name="description" content="@yield('meta_description', SettingService::get('site.meta_description', 'Undangan digital elegan untuk khitanan, aqiqah, pernikahan, dan ulang tahun: pilih template, isi editor tanpa kode, bagikan link personal per tamu.'))">
     @stack('meta')
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
@@ -13,7 +13,7 @@
     <header class="sticky top-0 z-40 border-b border-border bg-white shadow-sm">
         <div class="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
             <a href="{{ route('public.landing') }}" class="text-lg font-bold tracking-tight text-brand">
-                Khitan<span class="text-accent-ink">Invitation</span>
+                Hnet<span class="text-accent-ink">Invitation</span>
             </a>
 
             <nav class="hidden items-center gap-6 text-sm md:flex" aria-label="Menu utama">
@@ -74,10 +74,10 @@
             <div class="flex flex-col gap-6 sm:flex-row sm:items-start sm:justify-between">
                 <div>
                     <p class="text-base font-bold tracking-tight text-brand">
-                        Khitan<span class="text-accent-ink">Invitation</span>
+                        Hnet<span class="text-accent-ink">Invitation</span>
                     </p>
                     <p class="mt-1 max-w-sm text-xs text-ink/70">
-                        Undangan digital khitanan yang berkesan — tayang cepat, dibagikan lewat WhatsApp dengan link personal per tamu.
+                        Undangan digital untuk momen spesial keluarga — tayang cepat, dibagikan lewat WhatsApp dengan link personal per tamu.
                     </p>
                 </div>
                 <nav class="flex flex-col gap-2 text-sm" aria-label="Menu footer">

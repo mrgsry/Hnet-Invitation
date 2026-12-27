@@ -1,6 +1,6 @@
 @extends('layouts.public')
 
-@section('title', $template->name.' — Template Undangan KhitanInvitation')
+@section('title', $template->name.' — Template Undangan HnetInvitation')
 
 @section('meta_description', Str::limit(strip_tags((string) $template->description), 155, '…'))
 

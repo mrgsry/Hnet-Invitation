@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>{{ config('app.name', 'KhitanInvitation') }}</title>
+    <title>{{ config('app.name', 'HnetInvitation') }}</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="bg-paper font-sans text-ink antialiased">
@@ -29,7 +29,7 @@
     </main>
 
     <footer class="border-t border-border bg-white py-4 text-center text-xs text-gray-500">
-        © {{ date('Y') }} HNET Solution — KhitanInvitation
+        © {{ date('Y') }} HNET Solution — HnetInvitation
     </footer>
 </body>
 </html>

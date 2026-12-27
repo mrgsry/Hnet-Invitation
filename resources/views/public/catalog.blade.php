@@ -1,8 +1,8 @@
 @extends('layouts.public')
 
-@section('title', 'Katalog Template Undangan — KhitanInvitation')
+@section('title', 'Katalog Template Undangan — HnetInvitation')
 
-@section('meta_description', 'Telusuri template undangan digital khitanan: filter kategori, cari nama, dan urutkan berdasarkan harga atau kepopuleran.')
+@section('meta_description', 'Telusuri template undangan digital: filter kategori, cari nama, dan urutkan berdasarkan harga atau kepopuleran.')
 
 @section('content')
 

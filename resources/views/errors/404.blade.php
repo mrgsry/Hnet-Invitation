@@ -1,8 +1,8 @@
 @extends('layouts.public')
 
-@section('title', 'Halaman Tidak Ditemukan — KhitanInvitation')
+@section('title', 'Halaman Tidak Ditemukan — HnetInvitation')
 
-@section('meta_description', 'Halaman atau undangan yang Anda cari tidak tersedia. Telusuri katalog template undangan khitanan kami.')
+@section('meta_description', 'Halaman atau undangan yang Anda cari tidak tersedia. Telusuri katalog template undangan digital kami.')
 
 @section('content')
 

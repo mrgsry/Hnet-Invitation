@@ -4,7 +4,7 @@
 
 ## 1. Ringkasan Eksekutif
 
-KhitanInvitation adalah platform SaaS pembuatan **undangan digital tasyakuran khitanan**. Pelanggan memilih template dari katalog, lalu memilih salah satu dari dua jalur: mengisi data acara sendiri lewat **editor visual** (self-service), atau mengisi **formulir brief** dan menyerahkan penyetingan kepada **tim admin** (dibantu admin). Hasilnya sama: undangan tayang dengan **tautan personal per tamu** via WhatsApp.
+HnetInvitation adalah platform SaaS pembuatan **undangan digital acara keluarga** (khitanan, aqiqah, pernikahan, ulang tahun). Pelanggan memilih template dari katalog, lalu memilih salah satu dari dua jalur: mengisi data acara sendiri lewat **editor visual** (self-service), atau mengisi **formulir brief** dan menyerahkan penyetingan kepada **tim admin** (dibantu admin). Hasilnya sama: undangan tayang dengan **tautan personal per tamu** via WhatsApp.
 
 - **Produk inti saat ini**: template `khitan-classic` — sudah lolos QA menyeluruh (cover lock animasi amplop, galeri slideshow + lightbox, amplop digital, countdown zona waktu WIB, musik latar, navigasi section, kontras AA, responsif 320–1440px).
 - **Model pendapatan**: bayar per undangan (one-time payment), bukan langganan.

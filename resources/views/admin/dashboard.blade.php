@@ -1,6 +1,6 @@
 <x-admin-layout>
     <h1 class="text-2xl font-semibold text-ink">Dashboard Admin</h1>
-    <p class="mt-1 text-sm text-gray-500">Ringkasan operasional KhitanInvitation.</p>
+    <p class="mt-1 text-sm text-gray-500">Ringkasan operasional HnetInvitation.</p>
 
     <div class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <x-stat-card label="Total Pesanan" :value="$stats['orders_total']" />

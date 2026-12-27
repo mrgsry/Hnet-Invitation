@@ -1,14 +1,14 @@
 @extends('layouts.public')
 
-@section('title', SettingService::get('site.meta_title', 'KhitanInvitation — Undangan Digital Khitanan yang Berkesan'))
+@section('title', SettingService::get('site.meta_title', 'HnetInvitation — Undangan Digital untuk Momen Berkesan'))
 
-@section('meta_description', SettingService::get('site.meta_description', 'Buat undangan khitanan digital elegan dalam 30 menit: pilih template, isi editor tanpa kode, bagikan link personal ke setiap tamu lewat WhatsApp.'))
+@section('meta_description', SettingService::get('site.meta_description', 'Buat undangan digital elegan dalam 30 menit: pilih template, isi editor tanpa kode, bagikan link personal ke setiap tamu lewat WhatsApp.'))
 
 @push('meta')
     @if($heroTemplate)
         <link rel="preload" as="image" href="{{ $heroTemplate->thumbnailUrl() }}">
         <meta property="og:type" content="website">
-        <meta property="og:title" content="{{ SettingService::get('site.meta_title', 'KhitanInvitation') }}">
+        <meta property="og:title" content="{{ SettingService::get('site.meta_title', 'HnetInvitation') }}">
         <meta property="og:image" content="{{ $heroTemplate->thumbnailUrl() }}">
     @endif
 @endpush
@@ -26,9 +26,9 @@
 
     <div class="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8 lg:py-24">
         <div class="max-w-2xl">
-            <p class="text-sm font-semibold uppercase tracking-widest text-gold">Undangan Digital Khitanan</p>
+            <p class="text-sm font-semibold uppercase tracking-widest text-gold">Undangan Digital</p>
             <h1 class="mt-3 text-3xl font-bold leading-tight tracking-tight text-white sm:text-4xl lg:text-5xl">
-                Undangan Digital Khitanan yang Berkesan — Tayang dalam 30 Menit
+                Undangan Digital untuk Momen Berkesan — Tayang dalam 30 Menit
             </h1>
             <p class="mt-4 max-w-xl text-base leading-relaxed text-white/85 sm:text-lg">
                 Pilih template, isi data lewat editor tanpa kode, lalu bagikan link personal ke setiap tamu lewat WhatsApp. Tanpa aplikasi, tanpa ribet.
@@ -51,11 +51,11 @@
 
 {{-- 2. KEUNGGULAN — 6 kartu ikon (docs/05 §1) --}}
 <section class="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8 lg:py-16" aria-labelledby="keunggulanHeading">
-    <h2 id="keunggulanHeading" class="text-2xl font-bold tracking-tight text-ink sm:text-3xl">Kenapa KhitanInvitation?</h2>
+    <h2 id="keunggulanHeading" class="text-2xl font-bold tracking-tight text-ink sm:text-3xl">Kenapa HnetInvitation?</h2>
     <div class="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
         @foreach([
             ['Pilih template sendiri', 'Telusuri katalog dan pilih tema yang paling pas untuk acara keluarga Anda.', 'M4 4h16v16H4z'],
-            ['Editor visual tanpa kode', 'Isi nama anak, tanggal, alamat, dan unggah foto langsung dari browser.', 'M16 18l6-6-6-6M8 6l-6 6 6 6'],
+            ['Editor visual tanpa kode', 'Isi data acara, tanggal, alamat, dan unggah foto langsung dari browser.', 'M16 18l6-6-6-6M8 6l-6 6 6 6'],
             ['Link personal per tamu', 'Setiap tamu dibuka dengan sapaan namanya sendiri di halaman cover.', 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z'],
             ['Broadcast WhatsApp', 'Pesan undangan + link personal disiapkan otomatis, tinggal kirim.', 'M22 2 11 13M22 2l-7 20-4-9-9-4 20-7Z'],
             ['Amplop digital & RSVP', 'Rekening hadiah dan konfirmasi kehadiran tertata rapi dalam satu link.', 'M2 8.5 12 3l10 5.5v7L12 21 2 15.5v-7Z'],
@@ -204,7 +204,7 @@
                 ['Bisa dibantu tim admin?', 'Bisa. Pilih opsi "Dibantu Tim" saat order, isi formulir brief, dan tim kami menyetelkan undangan ≤ 1×24 jam kerja. Anda tinggal review dan publish.'],
                 ['Bisa edit setelah undangan aktif?', 'Bisa. Editor visual tetap terbuka sampai H+30 — perbaiki data, foto, atau musik kapan pun tanpa mengubah link.'],
                 ['Bisa naik paket tanpa ganti link?', 'Bisa. Link undangan tetap sama; fitur dan tema mengikuti paket baru yang Anda pilih.'],
-                ['Apakah ada watermark iklan di undangan?', 'Tidak ada iklan. Hanya kredit kecil "dibuat dengan KhitanInvitation" di footer — dapat disembunyikan pada paket Premium.'],
+                ['Apakah ada watermark iklan di undangan?', 'Tidak ada iklan. Hanya kredit kecil "dibuat dengan HnetInvitation" di footer — dapat disembunyikan pada paket Premium.'],
             ] as $faq)
                 <details class="group rounded-xl border border-border bg-white p-4 shadow-sm">
                     <summary class="flex cursor-pointer list-none items-center justify-between gap-4 text-sm font-semibold text-ink [&::-webkit-details-marker]:hidden">

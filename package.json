@@ -1,4 +1,5 @@
 {
+    "name": "hnet-invitation",
     "private": true,
     "type": "module",
     "scripts": {

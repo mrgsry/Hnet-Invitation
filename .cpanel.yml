@@ -4,7 +4,7 @@
 #   1. Tambahkan repo ini di cPanel > Git(TM) Version Control, clone ke
 #      /home/HNETCP/repositories/Hnet-Invitation (di luar public_html).
 #   2. Klik "Deploy" - task di bawah menyalin source + aset ke
-#      /home/HNETCP/khitan-invitation.
+#      /home/HNETCP/hnet-invitation.
 #   3. Docroot /home/HNETCP/public_html memakai stub index.php + .htaccess
 #      dari kit laravel-cpanel-kit (upload manual sekali di awal).
 #   4. Setelah deploy: buka __setup.php (clear cache / migrate) via browser.
@@ -20,7 +20,7 @@
 ---
 deployment:
   tasks:
-    - export DEPLOYPATH=/home/HNETCP/khitan-invitation/
+    - export DEPLOYPATH=/home/HNETCP/hnet-invitation/
     - /bin/cp -R app $DEPLOYPATH
     - /bin/cp -R bootstrap $DEPLOYPATH
     - /bin/cp -R config $DEPLOYPATH
