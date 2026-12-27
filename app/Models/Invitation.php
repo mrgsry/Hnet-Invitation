@@ -69,7 +69,8 @@ class Invitation extends Model
 
     public function template(): BelongsTo
     {
-        return $this->belongsTo(Template::class);
+        // Soft delete template tidak boleh memutus render undangan lama (docs/08).
+        return $this->belongsTo(Template::class)->withTrashed();
     }
 
     public function order(): BelongsTo

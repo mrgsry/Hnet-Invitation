@@ -120,7 +120,15 @@ class OrderService
 
     /**
      * Slug {nama}-{random6}, regenerasi hingga unik (docs/02 §11).
+     * Slug tidak boleh menabrak path route milik aplikasi (docs/08 §Token & Enumeration).
      */
+    private const RESERVED_SLUGS = [
+        'login', 'register', 'logout', 'forgot-password', 'reset-password',
+        'verify-email', 'password', 'profile', 'user', 'email',
+        'app', 'admin', 'katalog', 'preview', 'pesan', 'order',
+        'storage', 'templates', 'up',
+    ];
+
     private function generateSlug(string $title): string
     {
         $base = Str::slug($title) ?: 'undangan';
@@ -128,7 +136,8 @@ class OrderService
         for ($attempt = 0; $attempt < 5; $attempt++) {
             $candidate = $base.'-'.Str::lower(Str::random(6));
 
-            if (! Invitation::query()->where('slug', $candidate)->exists()) {
+            if (! in_array($candidate, self::RESERVED_SLUGS, true)
+                && ! Invitation::query()->where('slug', $candidate)->exists()) {
                 return $candidate;
             }
         }

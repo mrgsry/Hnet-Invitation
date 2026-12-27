@@ -6,10 +6,11 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Order extends Model
 {
-    use HasFactory;
+    use HasFactory, SoftDeletes;
 
     protected $fillable = [
         'order_code',
@@ -72,7 +73,8 @@ class Order extends Model
 
     public function template(): BelongsTo
     {
-        return $this->belongsTo(Template::class);
+        // Soft delete template tidak boleh memutus histori order (docs/08).
+        return $this->belongsTo(Template::class)->withTrashed();
     }
 
     public function brief(): HasOne
