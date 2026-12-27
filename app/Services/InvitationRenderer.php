@@ -83,10 +83,15 @@ class InvitationRenderer
      */
     private function mergeDefaults(array $data, string $themeFolder): array
     {
-        return $this->mergeRecursive(
-            (array) config("templates.{$themeFolder}", []),
-            $data
-        );
+        // Default tema dev = config/templates/{folder}.php; tema hasil pasang
+        // ZIP = template.json (ThemeDefaults) — docs/06 §7.
+        $base = (array) config("templates.{$themeFolder}", []);
+
+        if ($base === []) {
+            $base = ThemeDefaults::for($themeFolder);
+        }
+
+        return $this->mergeRecursive($base, $data);
     }
 
     private function mergeRecursive(array $base, array $override): array

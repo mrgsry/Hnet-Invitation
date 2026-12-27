@@ -43,4 +43,20 @@ return [
     */
     'order_code_prefix' => 'KR',
 
+    /*
+    |--------------------------------------------------------------------------
+    | Pemasang Tema dari ZIP (docs/04 §3, docs/06 §7)
+    |--------------------------------------------------------------------------
+    |
+    | Batas aman arsip tema + folder tema bawaan yang tidak boleh ditimpa
+    | ataupun dihapus lewat fitur pasang/update/hapus tema ZIP.
+    |
+    */
+    'theme_zip' => [
+        'max_kb' => 20480,              // ukuran ZIP maksimal (KB) — 20 MB
+        'max_uncompressed_mb' => 40,    // total hasil ekstrak maksimal (MB)
+        'max_files' => 500,             // jumlah entri arsip maksimal
+        'protected_folders' => ['khitan-classic'],
+    ],
+
 ];

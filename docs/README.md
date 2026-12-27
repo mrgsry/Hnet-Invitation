@@ -20,6 +20,7 @@
 | 09 | [Roadmap Fase](09-ROADMAP-FASE.md) | Fase 0–7: tugas, definisi selesai, estimasi, perintah kunci | Eksekusi harian |
 | 10 | [Rencana Pekerjaan](10-RENCANA-PEKERJAAN.md) | 50 work package + klasifikasi kompleksitas/risiko/prioritas (rendah→tinggi), gelombang eksekusi, jalur MVP, rekap estimasi | Sebelum mulai tiap gelombang |
 | 11 | [Design System](11-DESIGN-SYSTEM.md) | Token warna/tipografi/spasi, komponen UI + state, layout 3 area, aksesibilitas AA | Saat membuat layout & komponen UI |
+| 12 | [Panduan Tema ZIP](tema-zip/00-PANDUAN-TEMA-ZIP.md) | Kontrak tema undangan ZIP (manifest, views, public, kuota, pesan error) + starter siap unggah | Saat membuat/mengemas tema baru |
 
 ## Urutan Membaca untuk Onboarding Cepat
 

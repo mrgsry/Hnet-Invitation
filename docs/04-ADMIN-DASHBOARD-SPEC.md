@@ -48,6 +48,26 @@ Validasi: `slug` unique; hapus kategori ditolak bila masih punya template aktif 
 - tombol "Uji Render Schema" — menampilkan form editor seperti yang akan dilihat customer (read-only preview);
 - fallback aman: bila schema tidak valid, template tetap jalan dengan schema bawaan tema.
 
+**Pasang/Update Tema dari ZIP** (panel di halaman create — `admin.templates.zip-install`, `admin.templates.theme-destroy`):
+
+Kontrak arsip:
+| Bagian | Isi | Aturan |
+|---|---|---|
+| `template.json` | manifest: `folder`, `name`, `version`, `description` (opsional), `defaults` (objek default `window.INVITATION`), `settings_schema` (opsional) | wajib; folder `[a-z0-9-]` 2–40; versi `x.y[.z]`; schema divalidasi `ValidSettingsSchema` |
+| `views/` | `index.blade.php` + partial `*.blade.php` | hanya `*.blade.php`; dilarang `@php`, `{!!`, `<?php`, `<?=` (scan case-insensitive) |
+| `public/` | aset statis (css/js/img/font/audio/video) | whitelist ekstensi; `.php`, `.phtml`, `.htaccess`, `web.config`, dotfile ditolak |
+| `README.md` | opsional | — |
+
+ZIP dengan satu folder induk dinormalisasi otomatis. Batas (`config/platform.php` → `theme_zip.*`): ZIP ≤ 20 MB, hasil ekstrak ≤ 40 MB, ≤ 500 file.
+
+Alur:
+- **Pasang** (folder `views/templates/{folder}` belum ada) → ekstrak per-entri ke staging `storage/app/theme-install/{acak}` + validasi penuh (anti zip-slip, anti symlink, anti dotfile) → salin ke folder aplikasi → `view:clear` → otomatis buat baris Template **draft** (`is_active=false`, kategori urut pertama, harga 0, `settings_schema` manifest) → arahkan ke form edit.
+- **Update** (folder ada + punya `template.json` + versi manifest **lebih baru**) → backup `views/` + `public/` lama ke `storage/app/theme-backup/{folder}/` → ganti isi → sinkronkan `settings_schema` + `description` ke **semua** baris Template ber-folder sama; `name/slug/price/discount_price/is_active/is_featured/is_free_trial/thumbnail_path` tidak disentuh. Gagal di tengah → backup di-restore (rollback).
+- **Ditolak**: folder dilindungi (`theme_zip.protected_folders`, default `khitan-classic`), folder tema dev/git (tanpa `template.json`), versi sama/lebih lama.
+- **Hapus tema** `DELETE /admin/template/tema/{folder}` (tombol di panel daftar tema ZIP): ditolak bila masih ada baris Template memakai folder (soft-deleted tidak dihitung); menghapus views + aset + backup; ditolak untuk tema dilindungi/git.
+- Default `window.INVITATION` tema ZIP dibaca dari `template.json` (`ThemeDefaults`, cache `theme-defaults-{folder}`) — **tanpa file PHP di ZIP**, aman untuk rilis `config:cache` tanpa SSH (README §5). Bila `config/templates/{folder}.php` ada, config PHP tetap menang.
+- Dropdown "Folder Tema" memberi label versi manifest + `(belum terdaftar)` untuk folder yang belum punya baris Template (`ThemeLocator::options()`).
+
 ## 4. Undangan (`/admin/undangan`)
 
 **Index:** filter status (tabs), pencarian (slug/judul/pemilik). Kolom: judul, pemilik, template, status badge, views, kadaluarsa, aksi (lihat).

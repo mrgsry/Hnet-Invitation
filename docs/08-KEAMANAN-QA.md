@@ -21,6 +21,7 @@
 - [ ] Bukti bayar: `mimes:jpg,jpeg,png,pdf` + `max:2048`.
 - [ ] Nama file disimpan hash `Str::random(40)`; path tidak pernah dari input user.
 - [ ] Kuota ditegakkan server (20 foto, 1 mp3).
+- [ ] ZIP tema: `mimes:zip` + `max` (`platform.theme_zip.max_kb`) + kuota hasil ekstrak (MB) & jumlah entri; ekstrak per-entri ke staging — tolak path traversal (`../`, path absolut, `:`), symlink, dotfile, `web.config`; `views/` hanya `*.blade.php` tanpa `@php`/`{!!`/`<?php`/`<?=`; `public/` hanya aset statis (whitelist ekstensi); folder dilindungi tak bisa ditimpa/dihapus; backup + rollback saat update; tema hanya bisa dipasang/dihapus admin (uji 403 customer).
 
 ### Otorisasi
 - [ ] Middleware `role:admin|customer` pada route group; Policy `InvitationPolicy`/`OrderPolicy` pada objek.

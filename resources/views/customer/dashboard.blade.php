@@ -27,7 +27,7 @@
                     $publicUrl = route('invitation.show', ['slug' => $invitation->slug]);
                 @endphp
                 <article class="flex gap-4 rounded-2xl border border-border bg-white p-5 shadow-sm">
-                    <img src="{{ $invitation->template?->thumbnail ? \Illuminate\Support\Facades\Storage::disk('public')->url($invitation->template->thumbnail) : asset('templates/khitan-classic/assets/img/cover-link-og.jpg') }}"
+                    <img src="{{ $invitation->template?->thumbnailUrl() ?? asset('templates/khitan-classic/assets/img/cover-link-og.jpg') }}"
                          alt="Thumbnail {{ $invitation->template?->name }}" class="h-24 w-16 flex-none rounded-lg object-cover ring-1 ring-border">
                     <div class="min-w-0 flex-1">
                         <div class="flex flex-wrap items-center gap-2">

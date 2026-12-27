@@ -34,6 +34,11 @@ Route::middleware(['auth', 'verified', 'role:admin'])->prefix('admin')->name('ad
     // Template (CRUD + thumbnail + settings_schema) — admin.templates.*
     Route::post('template/schema-preview', [TemplateController::class, 'schemaPreview'])
         ->name('templates.schema-preview');
+    Route::post('template/zip-install', [TemplateController::class, 'zipInstall'])
+        ->name('templates.zip-install');
+    Route::delete('template/tema/{folder}', [TemplateController::class, 'themeDestroy'])
+        ->where('folder', '[a-z0-9-]+')
+        ->name('templates.theme-destroy');
     Route::resource('template', TemplateController::class)
         ->parameters(['template' => 'template'])
         ->names('templates')

@@ -4,8 +4,11 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\TemplateFormRequest;
+use App\Http\Requests\Admin\ThemeZipRequest;
+use App\Models\Category;
 use App\Models\Template;
 use App\Services\ThemeLocator;
+use App\Services\ThemeZipInstaller;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -30,7 +33,14 @@ class TemplateController extends Controller
     {
         return view('admin.templates.create', [
             'categories' => $this->categoryOptions(),
-            'themes' => ThemeLocator::themes(),
+            'themes' => ThemeLocator::options(),
+            'zipThemes' => app(ThemeZipInstaller::class)->installed(),
+            'registeredFolders' => Template::query()
+                ->whereNotNull('folder_path')
+                ->pluck('folder_path')
+                ->unique()
+                ->values()
+                ->all(),
         ]);
     }
 
@@ -48,7 +58,7 @@ class TemplateController extends Controller
         return view('admin.templates.edit', [
             'template' => $template,
             'categories' => $this->categoryOptions(),
-            'themes' => ThemeLocator::themes(),
+            'themes' => ThemeLocator::options(),
         ]);
     }
 
@@ -79,6 +89,80 @@ class TemplateController extends Controller
     }
 
     /**
+     * Pasang/update tema dari ZIP (docs/04 §3, docs/06 §7).
+     * Mode pasang → daftarkan draft Template (nonaktif) otomatis;
+     * mode update → sinkronkan settings_schema + deskripsi manifest.
+     */
+    public function zipInstall(ThemeZipRequest $request): RedirectResponse
+    {
+        $result = app(ThemeZipInstaller::class)->install(
+            (string) $request->file('theme_zip')->getRealPath()
+        );
+
+        $folder = $result['folder'];
+
+        if ($result['mode'] === 'update') {
+            foreach (Template::query()->where('folder_path', $folder)->get() as $template) {
+                if (is_array($result['settings_schema'])) {
+                    $template->settings_schema = $result['settings_schema'];
+                }
+
+                if (filled($result['description'])) {
+                    $template->description = $result['description'];
+                }
+
+                $template->save();
+            }
+
+            return redirect()
+                ->route('admin.templates.index')
+                ->with('status', "Tema \"{$folder}\" diperbarui: v{$result['previous_version']} → v{$result['version']}. Versi lama tersimpan di storage/app/theme-backup/{$folder}.");
+        }
+
+        $categoryId = Category::query()->orderBy('name')->value('id');
+
+        if ($categoryId === null) {
+            return redirect()
+                ->route('admin.templates.create')
+                ->with('status', "Tema \"{$result['name']}\" v{$result['version']} terpasang. Buat kategori dulu, lalu daftarkan dengan folder \"{$folder}\".");
+        }
+
+        $template = Template::create([
+            'category_id' => $categoryId,
+            'name' => $result['name'],
+            'slug' => $this->uniqueSlug(Str::slug($result['name']) ?: $folder),
+            'folder_path' => $folder,
+            'description' => $result['description'],
+            'price' => 0,
+            'settings_schema' => $result['settings_schema'],
+            'is_active' => false,
+        ]);
+
+        return redirect()
+            ->route('admin.templates.edit', $template)
+            ->with('status', "Tema \"{$result['name']}\" v{$result['version']} terpasang dan didaftarkan sebagai draft (nonaktif). Lengkapi kategori/harga/thumbnail, uji render, lalu aktifkan.");
+    }
+
+    /**
+     * Hapus tema hasil pasang ZIP beserta backup-nya (docs/04 §3).
+     * Ditolak bila masih ada baris Template, folder dilindungi, atau tema dev/git.
+     */
+    public function themeDestroy(string $folder): RedirectResponse
+    {
+        if (Template::query()->where('folder_path', $folder)->exists()) {
+            return back()->withErrors(
+                'Folder tema masih dipakai baris Template — hapus/nonaktifkan template dulu sebelum menghapus tema.'
+            );
+        }
+
+        app(ThemeZipInstaller::class)->uninstall($folder);
+
+        return redirect()
+            ->route('admin.templates.index')
+            ->with('status', "Tema \"{$folder}\" beserta backup-nya berhasil dihapus.");
+    }
+
+    /**
      * "Uji Render Schema" — pratinjau form editor customer dari JSON
      * yang belum tersimpan (docs/04 §3). Hanya admin; read-only.
      */
@@ -99,6 +183,19 @@ class TemplateController extends Controller
     private function categoryOptions(): array
     {
         return \App\Models\Category::orderBy('name')->pluck('name', 'id')->all();
+    }
+
+    /** Slug unik untuk draft Template hasil pasang tema ZIP. */
+    private function uniqueSlug(string $base): string
+    {
+        $slug = $base;
+        $suffix = 2;
+
+        while (Template::withTrashed()->where('slug', $slug)->exists()) {
+            $slug = $base.'-'.$suffix++;
+        }
+
+        return $slug;
     }
 
     /**

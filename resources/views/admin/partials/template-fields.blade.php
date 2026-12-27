@@ -33,8 +33,8 @@
             <select id="folder_path" name="folder_path" required
                     class="mt-1 block w-full rounded-lg border border-border px-3 py-2 text-sm focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/30">
                 <option value="">— pilih folder tema —</option>
-                @foreach ($themes as $theme)
-                    <option value="{{ $theme }}" {{ old('folder_path', $template->folder_path ?? '') === $theme ? 'selected' : '' }}>{{ $theme }}</option>
+                @foreach ($themes as $value => $label)
+                    <option value="{{ $value }}" {{ old('folder_path', $template->folder_path ?? '') === $value ? 'selected' : '' }}>{{ $label }}</option>
                 @endforeach
             </select>
             @error('folder_path')<p class="mt-1 text-xs text-red-600">{{ $message }}</p>@enderror

@@ -1,0 +1,104 @@
+{
+  "folder": "contoh-khitan",
+  "name": "Contoh Khitan (Starter ZIP)",
+  "version": "1.0.0",
+  "description": "Tema contoh untuk starter ZIP. Salin folder starter, ganti \"folder\" dan \"name\", lalu kembangkan tampilan sesuai panduan docs/tema-zip/00-PANDUAN-TEMA-ZIP.md.",
+  "defaults": {
+    "child": {
+      "name": "Rafa Aditya Pratama",
+      "nickname": "Rafa"
+    },
+    "parents": {
+      "father": "Bpk. Hendra Pratama",
+      "mother": "Ibu Sari Wulandari"
+    },
+    "event": {
+      "type": "khitanan",
+      "dateISO": "2027-01-02T08:00:00+07:00",
+      "dayLabel": "Sabtu, 02 Januari 2027",
+      "timeLabel": "08.00 – Selesai",
+      "address": "di kediaman Keluarga Bpk. Hendra Pratama",
+      "addressDetail": "",
+      "mapsUrl": "https://maps.app.goo.gl/",
+      "agenda": [
+        { "time": "07.00", "title": "Prosesi Khitan" },
+        { "time": "08.00 - Selesai", "title": "Tasyakuran & Doa Bersama" }
+      ],
+      "dressCode": ""
+    },
+    "quote": "اَللَّهُمَّ هَذِهِ سُنَّتُكَ وَسُنَّةُ نَبِيِّكَ\n\nArtinya, “Ya Allah, ini adalah sunnah-Mu dan sunnah nabi-Mu…”",
+    "features": {
+      "countdown": true,
+      "music": false,
+      "amplop": true,
+      "rsvp": true,
+      "gallery": true,
+      "coverLock": true,
+      "autoScroll": false
+    },
+    "amplop": {
+      "bank": "Bank Syariah Indonesia (BSI)",
+      "account": "7000000000",
+      "holder": "Hendra Pratama"
+    },
+    "gallery": {
+      "folder": "assets/img/gallery/",
+      "photos": [],
+      "lazy": true
+    },
+    "backgrounds": {
+      "photos": []
+    },
+    "music": {
+      "src": "assets/audio/backsound.mp3",
+      "autoplayBlockedNote": "Klik ikon musik untuk memutar"
+    },
+    "rsvp": {
+      "waNumber": "6281234567890",
+      "message": "Assalamualaikum, insya Allah saya hadir…"
+    },
+    "sender": {
+      "host": "Keluarga Bpk. Hendra Pratama",
+      "whatsappShare": true
+    }
+  },
+  "settings_schema": {
+    "groups": [
+      {
+        "id": "anak",
+        "label": "Data Anak & Orang Tua",
+        "fields": [
+          { "key": "child.name", "label": "Nama Anak", "type": "text", "required": true },
+          { "key": "child.nickname", "label": "Nama Panggilan", "type": "text" },
+          { "key": "parents.father", "label": "Nama Ayah", "type": "text" },
+          { "key": "parents.mother", "label": "Nama Ibu", "type": "text" }
+        ]
+      },
+      {
+        "id": "acara",
+        "label": "Detail Acara",
+        "fields": [
+          { "key": "event.dateISO", "label": "Tanggal & Jam Acara", "type": "datetime-local", "required": true },
+          { "key": "event.dayLabel", "label": "Label Hari", "type": "text", "help": "Contoh: Sabtu, 02 Januari 2027" },
+          { "key": "event.timeLabel", "label": "Waktu Acara", "type": "text", "help": "Contoh: 08.00 – Selesai" },
+          { "key": "event.address", "label": "Alamat Acara", "type": "textarea" },
+          { "key": "event.mapsUrl", "label": "Tautan Google Maps", "type": "url" },
+          { "key": "event.agenda", "label": "Susunan Acara", "type": "agenda" },
+          { "key": "quote", "label": "Doa / Kutipan", "type": "textarea" }
+        ]
+      },
+      {
+        "id": "lain",
+        "label": "Fitur & Kontak",
+        "fields": [
+          { "key": "features", "label": "Fitur Aktif", "type": "features" },
+          { "key": "amplop.bank", "label": "Nama Bank", "type": "text" },
+          { "key": "amplop.account", "label": "Nomor Rekening", "type": "text" },
+          { "key": "amplop.holder", "label": "Atas Nama", "type": "text" },
+          { "key": "rsvp.waNumber", "label": "Nomor WhatsApp RSVP", "type": "text" },
+          { "key": "sender.host", "label": "Nama Pengirim / Keluarga", "type": "text" }
+        ]
+      }
+    ]
+  }
+}

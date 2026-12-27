@@ -80,3 +80,4 @@
 4. Notifikasi WhatsApp admin otomatis saat ada order baru.
 5. Perpanjangan undangan expired (upsell) + program reseller.
 6. Live chat per pesanan dengan auto-responder + handoff admin — **sudah diimplementasi** (docs/07 §2b, docs/04 §5c); upgrade lanjutan: notifikasi real-time via SSE/Reverb.
+7. **Pemasang tema via ZIP di admin** — **sudah diimplementasi** (docs/04 §3, docs/06 §7): pasang/update/hapus tema dengan validasi keamanan penuh + rollback; lanjutan: tanda tangan digital manifest + repositori tema berbayar.

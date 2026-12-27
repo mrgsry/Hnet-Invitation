@@ -16,6 +16,8 @@ Panduan kerja harian & rilis untuk pemilik/operasional. Dokumen teknis lengkap a
 3. Isi `settings_schema` (grup `groups` dengan `key/label/type/required`) — dipakai form "Isi Data Dibantu" admin.
 4. Klik **Preview** di katalog (`/preview/{slug}`) untuk QA visual sebelum diaktifkan (`is_active`).
 
+**Alternatif tanpa kode — pasang tema dari ZIP (admin):** Admin → **Template** → panel **Pasang Tema dari ZIP** → pilih ZIP berisi `template.json` + `views/index.blade.php` + `public/`. Folder baru otomatis didaftarkan sebagai Template draft (nonaktif) — lengkapi kategori/harga/thumbnail lalu QA via `/preview/{slug}`. Unggah ulang folder sama dengan `version` lebih baru = **update** (backup versi lama di `storage/app/theme-backup/{folder}/`, schema + deskripsi disinkronkan). Kontrak & batas keamanan lengkap: docs/04 §3, docs/06 §7. Panduan langkah demi langkah + starter siap unggah untuk membuat tema baru sendiri: `docs/tema-zip/00-PANDUAN-TEMA-ZIP.md`.
+
 ## 3. Operasi Harian
 
 | Kegiatan | Cara |

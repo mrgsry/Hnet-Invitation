@@ -109,12 +109,23 @@ Broadcast WA menyusun link personal ini (dokumen 07).
 
 ## 7. Menambah Tema Baru (checklist admin/dev)
 
+### Jalur A — Developer (git/deploy) — tema bawaan
 1. Buat folder `resources/views/templates/{tema}/index.blade.php` (port dari statis, ikuti §3).
 2. Salin aset ke `public/templates/{tema}/` (css/js/assets).
 3. Buat default tema `config/templates/{tema}.php`.
 4. Susun `settings_schema` JSON tema (lihat dokumen 02 §9) — menentukan form editor customer.
 5. Upload thumbnail via admin; pilih folder tema di form template; aktifkan.
 6. QA tema (daftar §8) sebelum `is_active=true`.
+
+### Jalur B — Admin (upload ZIP, tanpa SSH) — tema pihak ketiga
+1. Kemas tema ke ZIP: `template.json` (manifest: `folder`, `name`, `version`, `description`, `defaults` pengganti `config/templates/{tema}.php`, `settings_schema`) + `views/index.blade.php` (+ partial `*.blade.php`) + `public/**` aset statis.
+2. Admin → **Template** → panel **Pasang Tema dari ZIP** → unggah. Folder baru = mode pasang (otomatis jadi Template draft nonaktif); folder sama + `version` manifest lebih baru = mode update (backup ke `storage/app/theme-backup/{folder}/`, sinkron `settings_schema` + `description` ke semua Template ber-folder sama).
+3. Lengkapi kategori/harga/thumbnail di form edit, uji render (`/preview/{slug}`), QA §8, baru aktifkan.
+4. Hapus tema ZIP via tombol **Hapus tema** (hanya bila tidak ada Template memakai folder).
+
+Aturan keamanan ZIP (docs/04 §3, docs/08 §1): views hanya `*.blade.php` tanpa `@php`/`{!!`/`<?php`; `public/` hanya aset statis; anti zip-slip & symlink; kuota di `config/platform.php` (`theme_zip.*`); folder dilindungi (`theme_zip.protected_folders`) tidak bisa ditimpa/dihapus. Default `window.INVITATION` tema ZIP dibaca dari `template.json` via `ThemeDefaults` (aman `config:cache`) — bukan file PHP.
+
+**Panduan langkah demi langkah + starter siap unggah:** `docs/tema-zip/00-PANDUAN-TEMA-ZIP.md` (starter di `docs/tema-zip/starter/`, regresi `tests/Feature/ThemeZipStarterTest.php`) — berisi whitelist root/ekstensi, `settings_schema`, kontrak render, tabel pesan error → perbaikan, dan cara mengemas ZIP di Windows.
 
 **Platform tidak perlu diubah** untuk tema baru — inilah kunci skalabilitas produk.
 

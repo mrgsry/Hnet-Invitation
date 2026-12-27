@@ -86,6 +86,8 @@ Middleware `EnsureRole` melempar 403 bila role salah; customer yang mencoba `/ad
 | GET | `/admin` | `admin.dashboard` | `Admin\DashboardController` | Statistik + antrean verifikasi + aktivitas terbaru |
 | GET/POST | `/admin/kategori` … | `admin.categories.*` | `Admin\CategoryController` | CRUD standar (index, create, store, edit, update, destroy) |
 | GET/POST | `/admin/template` … | `admin.templates.*` | `Admin\TemplateController` | CRUD + upload thumbnail + editor `settings_schema` (textarea JSON + validasi) |
+| POST | `/admin/template/zip-install` | `admin.templates.zip-install` | `Admin\TemplateController@zipInstall` | Pasang/update tema dari ZIP (manifest + views + public; validasi keamanan penuh — docs/04 §3) |
+| DELETE | `/admin/template/tema/{folder}` | `admin.templates.theme-destroy` | `Admin\TemplateController@themeDestroy` | Hapus tema hasil pasang ZIP (ditolak bila dipakai Template / folder dilindungi) |
 | GET | `/admin/undangan` | `admin.invitations.index` | `Admin\InvitationController@index` | Filter status/pencarian slug/pemilik |
 | GET | `/admin/undangan/{invitation}` | `admin.invitations.show` | `Admin\InvitationController@show` | Detail data + aksi: force publish/unpublish/expire |
 | GET | `/admin/order` | `admin.orders.index` | `Admin\OrderController@index` | Tab: Pending / Dibayar / Dibatalkan / Kadaluarsa |
