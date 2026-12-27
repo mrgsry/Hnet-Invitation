@@ -60,13 +60,34 @@ class InvitationSchema
     }
 
     /**
+     * Tipe input schema untuk sebuah key ('text', 'date', 'datetime-local', …).
+     */
+    public static function fieldType(Template $template, string $key): ?string
+    {
+        foreach (self::groups($template) as $group) {
+            foreach ($group['fields'] as $field) {
+                if (($field['key'] ?? null) === $key) {
+                    return (string) ($field['type'] ?? 'text');
+                }
+            }
+        }
+
+        return null;
+    }
+
+    /**
      * Nilai awal sebuah key untuk form: kolom terstruktur lebih dulu,
      * lalu JSON `data` — sama seperti urutan prioritas renderer.
+     * Format nilai mengikuti tipe input schema (date → Y-m-d, dst).
      */
     public static function valueOf(Template $template, \App\Models\Invitation $invitation, string $key): mixed
     {
         if ($key === 'event.dateISO') {
-            return $invitation->event_date?->format('Y-m-d\\TH:i');
+            $format = self::fieldType($template, $key) === 'datetime-local'
+                ? 'Y-m-d\TH:i'
+                : 'Y-m-d';
+
+            return $invitation->event_date?->format($format);
         }
 
         if (in_array($key, ['event.agenda', 'agenda'], true)) {

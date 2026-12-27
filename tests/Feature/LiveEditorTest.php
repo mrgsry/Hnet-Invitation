@@ -56,6 +56,7 @@ class LiveEditorTest extends TestCase
                         'id' => 'acara',
                         'label' => 'Acara',
                         'fields' => [
+                            ['key' => 'event.dateISO', 'label' => 'Tanggal Acara', 'type' => 'date', 'required' => true, 'help' => 'Pilih tanggal hari-H.'],
                             ['key' => 'event.agenda', 'label' => 'Susunan Acara', 'type' => 'agenda'],
                             ['key' => 'features', 'label' => 'Fitur', 'type' => 'features'],
                         ],
@@ -128,6 +129,34 @@ class LiveEditorTest extends TestCase
 
         $this->assertSame('Rafa Pratama', $this->invitation->child_name);
         $this->assertArrayNotHasKey('evil.key', (array) $this->invitation->data);
+    }
+
+    public function test_tanggal_acara_date_picker_menyimpan_tanggal_dan_pertahankan_jam(): void
+    {
+        // Jam acara 08:00 sudah tersimpan; customer mengganti tanggal via date picker
+        // (input type=date hanya memuat Y-m-d).
+        $this->invitation->update(['event_date' => '2027-01-02 08:00:00']);
+
+        $this->actingAs($this->owner)
+            ->post('/app/undangan/'.$this->invitation->slug.'/data', [
+                '_method' => 'PUT',
+                'fields' => [
+                    'event.dateISO' => '2027-03-10',
+                ],
+            ])
+            ->assertRedirect();
+
+        $this->invitation->refresh();
+
+        // Tanggal berganti, jam 08:00 dipertahankan (countdown & tombol kalender tetap tepat waktu).
+        $this->assertSame('2027-03-10 08:00:00', $this->invitation->event_date->format('Y-m-d H:i:s'));
+
+        // Form editor merender date picker dengan nilai Y-m-d (bukan teks ISO bebas).
+        $this->actingAs($this->owner)
+            ->get('/app/undangan/'.$this->invitation->slug.'/edit')
+            ->assertOk()
+            ->assertSee('type="date"', false)
+            ->assertSee('value="2027-03-10"', false);
     }
 
     public function test_pratinjau_customer_hanya_bisa_dibuka_pemilik(): void

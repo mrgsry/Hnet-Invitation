@@ -34,7 +34,7 @@ Tab mengikuti `settings_schema.groups` (khitan-classic): **Anak & Orang Tua · D
 **Perilaku editor:**
 - Form per tab; simpan per tab (PUT `customer.invitation.update`) → merge ke `invitations.data` (hanya key grup itu) → toast tersimpan.
 - Field `repeatable` (susunan acara): baris {jam, kegiatan} dengan tombol tambah/hapus/naik-turun.
-- `datetime-local` tanggal acara → backend konversi ke `dateISO` (`+07:00` fixed) **dan** auto-generate `dayLabel` (format "Jumat, 16 Januari 2027") — masih bisa dioverride manual.
+- Tanggal acara memakai **date picker** (`type=date`, label "Tanggal Acara") → backend simpan ke kolom `event_date`, **jam acara lama dipertahankan**, lalu meng-generate `dateISO` (`+07:00` fixed) **dan** auto-generate `dayLabel` (format "Jumat, 16 Januari 2027") — masih bisa dioverride manual.
 - `switch` fitur → boolean JSON.
 - Nomor WA RSVP: normalisasi `08…/62…` (strip spasi/`+`/`-`), validasi 9–15 digit.
 - Validasi server = sumber kebenaran; hint inline merah (aria-describedby).

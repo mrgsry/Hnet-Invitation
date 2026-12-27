@@ -19,6 +19,13 @@ class InvitationDataWriter
             $column = InvitationSchema::COLUMN_KEYS[$key] ?? null;
 
             if ($column !== null) {
+                // Input date picker hanya memuat Y-m-d — pertahankan jam acara yang
+                // sudah tersimpan agar countdown/tombol kalender tetap tepat waktu
+                // (undangan tanpa jam tersimpan → 00:00).
+                if ($key === 'event.dateISO' && preg_match('/^\d{4}-\d{2}-\d{2}$/', (string) $value)) {
+                    $value = ((string) $value).' '.($invitation->event_date?->format('H:i:s') ?? '00:00:00');
+                }
+
                 $invitation->{$column} = blank($value) ? null : $value;
 
                 continue;

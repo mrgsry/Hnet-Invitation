@@ -21,6 +21,13 @@
                             $invitation->template, $invitation, $key
                         );
                         $value = $oldFields[$key] ?? (in_array($type, ['agenda', 'features', 'gallery', 'audio']) ? null : $current);
+                        $inputType = match ($type) {
+                            'url' => 'url',
+                            'time' => 'time',
+                            'date' => 'date',
+                            'datetime-local' => 'datetime-local',
+                            default => 'text',
+                        };
                     @endphp
 
                     @if (in_array($type, ['gallery', 'audio']))
@@ -95,7 +102,7 @@
                                 {{ $field['label'] }} @if (! empty($field['required']))<span class="text-red-500">*</span>@endif
                             </label>
                             <input id="f-{{ md5($key) }}"
-                                   type="{{ $type === 'url' ? 'url' : ($type === 'time' ? 'time' : 'text') }}"
+                                   type="{{ $inputType }}"
                                    name="fields[{{ $key }}]" value="{{ $value }}" maxlength="{{ $field['max'] ?? 200 }}"
                                    @if (! empty($field['required'])) required @endif
                                    class="mt-1 block w-full rounded-lg border border-border px-3 py-2 text-sm focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/30">

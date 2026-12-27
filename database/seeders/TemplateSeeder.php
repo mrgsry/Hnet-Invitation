@@ -33,7 +33,7 @@ class TemplateSeeder extends Seeder
                     ]],
                     ['group' => 'acara', 'label' => 'Detail Acara', 'fields' => [
                         ['key' => 'event.type', 'label' => 'Jenis Acara', 'type' => 'select', 'options' => ['khitanan', 'sunatan']],
-                        ['key' => 'event.dateISO', 'label' => 'Tanggal (ISO 8601 + zona waktu)', 'type' => 'text', 'required' => true],
+                        ['key' => 'event.dateISO', 'label' => 'Tanggal Acara', 'type' => 'date', 'required' => true, 'help' => 'Pilih tanggal hari-H (countdown mengikuti tanggal ini). Jam acara ditulis di kolom "Jam Acara".'],
                         ['key' => 'event.dayLabel', 'label' => 'Label Tanggal', 'type' => 'text'],
                         ['key' => 'event.timeLabel', 'label' => 'Jam Acara', 'type' => 'text'],
                         ['key' => 'event.address', 'label' => 'Alamat', 'type' => 'text', 'required' => true],

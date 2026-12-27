@@ -159,7 +159,7 @@ Catatan renderer (lihat dokumen 06):
     ]},
     { "id": "acara", "label": "Detail Acara", "icon": "calendar", "fields": [
       { "key": "event.type",       "label": "Jenis Acara", "type": "select", "options": ["khitanan","sunatan"] },
-      { "key": "event.dateISO",    "label": "Tanggal & Jam", "type": "datetime-local", "required": true },
+      { "key": "event.dateISO",    "label": "Tanggal Acara", "type": "date", "required": true },
       { "key": "event.timeLabel",  "label": "Label Jam", "type": "text", "max": 40 },
       { "key": "event.address",    "label": "Alamat", "type": "textarea", "required": true, "max": 300 },
       { "key": "event.addressDetail", "label": "Detail Alamat (opsional)", "type": "text", "max": 200 },
@@ -197,7 +197,7 @@ Catatan renderer (lihat dokumen 06):
 }
 ```
 
-- Tipe field didukung: `text`, `textarea`, `select`, `switch`, `datetime-local`, `time`, `url`, `repeatable`.
+- Tipe field didukung: `text`, `textarea`, `select`, `switch`, `date`, `datetime-local`, `time`, `url`, `repeatable`.
 - `extras` menandai bagian non-form (upload galeri, upload musik, pilih 2 latar) yang dirender khusus oleh editor customer.
 - Tema baru cukup menyertakan `settings_schema` sendiri — platform tidak perlu diubah.
 
