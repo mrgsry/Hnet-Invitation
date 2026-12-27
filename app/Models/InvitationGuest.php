@@ -10,12 +10,14 @@ class InvitationGuest extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['invitation_id', 'name', 'wa_number', 'token', 'view_count'];
+    protected $fillable = ['invitation_id', 'name', 'wa_number', 'token', 'view_count', 'is_sent', 'sent_at'];
 
     protected function casts(): array
     {
         return [
             'view_count' => 'integer',
+            'is_sent' => 'boolean',
+            'sent_at' => 'datetime',
         ];
     }
 

@@ -11,11 +11,13 @@
     <header class="border-b border-border bg-white shadow-sm">
         <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-8">
             <a href="{{ route('customer.dashboard') }}" class="text-lg font-bold tracking-tight text-brand">
-                Khitan<span class="text-accent-ink">Invitation</span>
+                Hnet<span class="text-accent-ink">Invitation</span>
             </a>
             <nav class="flex items-center gap-4 text-sm">
-                <a href="{{ route('customer.dashboard') }}" class="hover:text-accent-ink">Undangan Saya</a>
-                <a href="{{ route('profile.edit') }}" class="hover:text-accent-ink">Profil</a>
+                <a href="{{ route('customer.dashboard') }}" class="font-medium text-brand">Undangan Saya</a>
+                <a href="{{ route('public.catalog') }}" class="hover:text-accent-ink">Katalog Template</a>
+                <a href="{{ route('customer.order.index') }}" class="hover:text-accent-ink">Pesanan</a>
+                <a href="{{ route('profile.edit') }}" class="hover:text-accent-ink">{{ auth()->user()->name }}</a>
                 <form method="POST" action="{{ route('logout') }}">
                     @csrf
                     <button type="submit" class="rounded-full bg-brand px-4 py-1.5 font-medium text-paper hover:bg-brand-dark">Keluar</button>

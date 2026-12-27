@@ -33,6 +33,7 @@ class Invitation extends Model
         'share_message',
         'is_portfolio',
         'status',
+        'published_at',
         'expires_at',
         'view_count',
     ];
@@ -47,6 +48,7 @@ class Invitation extends Model
             'gallery' => 'array',
             'backgrounds' => 'array',
             'is_portfolio' => 'boolean',
+            'published_at' => 'datetime',
             'expires_at' => 'datetime',
             'view_count' => 'integer',
         ];

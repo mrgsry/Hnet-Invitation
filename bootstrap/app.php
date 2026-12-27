@@ -9,6 +9,7 @@ return Application::configure(basePath: dirname(__DIR__))
         web: __DIR__.'/../routes/web.php',
         then: function ($app): void {
             // Admin & customer dilindungi sebelum catch-all undangan terdaftar.
+            Illuminate\Support\Facades\Route::middleware('web')->group(__DIR__.'/../routes/customer.php');
             Illuminate\Support\Facades\Route::middleware('web')->group(__DIR__.'/../routes/admin.php');
             Illuminate\Support\Facades\Route::middleware('web')->group(__DIR__.'/../routes/invitation-catchall.php');
         },

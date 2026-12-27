@@ -31,6 +31,8 @@ class OrderBrief extends Model
         'wa_number',
         'host_name',
         'share_message',
+        'style_notes',
+        'photo_note',
     ];
 
     protected function casts(): array

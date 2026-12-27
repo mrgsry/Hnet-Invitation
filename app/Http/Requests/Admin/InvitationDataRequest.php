@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Admin;
 
+use App\Http\Requests\Concerns\ValidatesInvitationData;
 use Illuminate\Foundation\Http\FormRequest;
 
 /**
@@ -12,21 +13,10 @@ use Illuminate\Foundation\Http\FormRequest;
  */
 class InvitationDataRequest extends FormRequest
 {
+    use ValidatesInvitationData;
+
     public function authorize(): bool
     {
         return (bool) $this->user()?->isAdmin();
-    }
-
-    public function rules(): array
-    {
-        return [
-            'fields' => ['nullable', 'array'],
-            'fields.*' => ['nullable', 'string', 'max:5000'],
-            'features' => ['nullable', 'array', 'max:7'],
-            'features.*' => ['boolean'],
-            'agenda' => ['nullable', 'array', 'max:20'],
-            'agenda.*.time' => ['nullable', 'string', 'max:40'],
-            'agenda.*.title' => ['nullable', 'string', 'max:100'],
-        ];
     }
 }

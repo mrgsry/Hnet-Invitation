@@ -1,6 +1,5 @@
 <?php
 
-use App\Http\Controllers\Customer\DashboardController as CustomerDashboardController;
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
 
@@ -29,12 +28,7 @@ Route::get('/preview/{template:slug}', [TemplateController::class, 'preview'])
 Route::get('/undangan-tidak-tersedia', fn () => response()->view('errors.404', [], 404))
     ->name('public.invitation.unavailable');
 
-// Area terproteksi: peran ditentukan middleware role:...
-Route::middleware(['auth', 'verified'])->group(function () {
-    Route::get('/app', [CustomerDashboardController::class, 'index'])
-        ->middleware('role:customer')
-        ->name('customer.dashboard');
-});
+// Area terproteksi: pindah ke routes/customer.php (Fase 5) beserta seluruh /app.
 
 // Jembatan tautan lama Breeze (/dashboard) → area sesuai peran.
 Route::get('/dashboard', function () {
