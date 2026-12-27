@@ -1,0 +1,2220 @@
+/* Undangan Khitanan — mobile-first. */
+
+:root {
+  --primary: #0f5132;
+  --primary-soft: #e8f3ec;
+  --primary-deep: #08341f;
+  --accent: #c9a24b;
+  --accent-ink: #8a6a24; /* emas kontras teks */
+  --accent-soft: #e9cf93; /* emas di atas hijau tua */
+  --accent-lite: #f7e9c8; /* emas paling terang di atas foto gelap */
+  --ink: #1c2b24;
+  --ink-soft: #4b5c53;
+  --paper: #fdfbf6;
+  --paper-warm: #f7f1e2;
+  --radius: 18px;
+  --shadow-sm: 0 2px 10px rgba(28, 43, 36, .06);
+  --shadow: 0 14px 34px -18px rgba(8, 52, 31, .45);
+  --font-display: "Marcellus", "Times New Roman", serif;
+  --font-body: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --wrap: 44rem;
+  --gutter: clamp(1.15rem, 5vw, 2rem);
+}
+
+*,
+*::before,
+*::after { box-sizing: border-box; }
+
+* { margin: 0; min-width: 0; }
+
+html {
+  -webkit-text-size-adjust: 100%;
+  scroll-behavior: smooth;
+}
+
+html.cover-lock {
+  overflow: hidden;
+  overflow: clip;
+  height: 100vh;
+  height: 100dvh;
+  overscroll-behavior: none;
+}
+
+html.cover-lock body {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+}
+
+body {
+  min-height: 100vh;
+  font-family: var(--font-body);
+  font-size: 1rem;
+  line-height: 1.65;
+  color: var(--ink);
+  background-color: var(--paper);
+  background-image: radial-gradient(circle at top right, rgba(201, 162, 75, .07), transparent 55%);
+  overflow-x: clip;
+  isolation: isolate;
+}
+
+/* Latar foto lintas section Salam → Detail Acara */
+.page-scene {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .75s ease;
+}
+.page-scene.is-active { opacity: 1; }
+.page-scene__photo {
+  position: absolute;
+  inset: 0;
+  background-position: center;
+  background-size: cover;
+  background-repeat: no-repeat;
+  opacity: 0;
+  transform: scale(1.08);
+  /* Blur membuat foto galeri tetap dekoratif sebagai latar, bukan fokus. */
+  filter: blur(26px) saturate(.85);
+  transition: opacity 1s ease, transform 7s cubic-bezier(.2, .6, .2, 1);
+  will-change: opacity, transform, translate;
+}
+.page-scene__photo.is-active {
+  opacity: 1;
+  transform: scale(1.04);
+}
+
+.visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+img { display: block; max-width: 100%; height: auto; }
+a { color: inherit; }
+button { font: inherit; color: inherit; }
+[hidden] { display: none !important; }
+
+::selection { background: var(--accent); color: var(--ink); }
+
+:focus-visible { outline: 3px solid var(--accent-ink); outline-offset: 3px; }
+
+.skip-link {
+  position: absolute;
+  top: -100%;
+  left: 1rem;
+  z-index: 100;
+  padding: .6rem .9rem;
+  border-radius: 10px;
+  background: var(--paper);
+  color: var(--primary);
+  font-weight: 600;
+  text-decoration: none;
+}
+.skip-link:focus { top: .75rem; }
+
+.wrap { width: 100%; max-width: var(--wrap); margin-inline: auto; }
+
+.eyebrow {
+  font-size: .76rem;
+  font-weight: 600;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  color: var(--accent-ink);
+}
+
+.section { padding: clamp(2.6rem, 9vw, 4.5rem) var(--gutter); }
+
+.section__title {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(1.5rem, 5.5vw, 2rem);
+  line-height: 1.25;
+  text-align: center;
+  color: var(--primary);
+}
+.section__title::after {
+  content: "";
+  display: block;
+  width: 64px;
+  height: 2px;
+  margin: .85rem auto 0;
+  background: linear-gradient(90deg, transparent, var(--accent), transparent);
+  transform-origin: 50% 50%;
+}
+.section.is-inview .section__title::after {
+  animation: title-line-in .8s cubic-bezier(.16, 1, .3, 1) .12s both;
+}
+@keyframes title-line-in { from { transform: scaleX(0); } }
+
+/* Heading difokuskan setelah cover terbuka; ring fokus tidak perlu. */
+.section__title:focus { outline: none; }
+
+.section__lead {
+  margin-top: 1rem;
+  text-align: center;
+  font-size: .95rem;
+  color: var(--ink-soft);
+}
+
+/* Ornamen akar di empat pojok section + simpul pengikat antar-section.
+   SVG disuntik app.js sekali di init; animasi menggambar (stroke-dashoffset)
+   hanya berjalan saat kontainer punya kelas roots-anim/tie-anim (dipasang JS
+   bila animasi memungkinkan) DAN section berstatus .is-inview — jadi akar
+   tumbuh ulang tiap section masuk viewport. Tanpa kelas itu ornamen tampil
+   statis sudah tergambar penuh (no-JS, reduced motion). */
+.section { position: relative; }
+.section>.wrap { position: relative; z-index: 1; }
+
+.section__roots { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+.section__root {
+  position: absolute;
+  width: clamp(2.4rem, 7vw, 4rem); aspect-ratio: 1;
+  opacity: .55;
+}
+.section__root--tl { top: .65rem; left: .65rem; --cd: 0s; }
+.section__root--tr { top: .65rem; right: .65rem; --cd: .08s; }
+.section__root--bl { bottom: .65rem; left: .65rem; --cd: .14s; }
+.section__root--br { bottom: .65rem; right: .65rem; --cd: .2s; }
+.section__root svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.section__root--tr svg { transform: scaleX(-1); }
+.section__root--bl svg { transform: scaleY(-1); }
+.section__root--br svg { transform: scale(-1, -1); }
+
+.section__root .root-stem { stroke: var(--accent-ink); stroke-width: 1.6; stroke-linecap: round; fill: none; }
+.section__root .root-twig { stroke: var(--accent-ink); stroke-width: 1.2; stroke-linecap: round; fill: none; opacity: .85; }
+.section__root .root-leaf { --pop-o: .55; opacity: .55; fill: var(--primary); }
+.section__root .root-bud { --pop-o: 1; fill: var(--accent-ink); }
+
+.section__roots.roots-anim .draw {
+  stroke-dasharray: var(--len, 120);
+  stroke-dashoffset: var(--len, 120);
+}
+.section__roots.roots-anim .pop { opacity: 0; }
+.section.is-inview .section__roots.roots-anim .root-stem { animation: akar-draw .9s cubic-bezier(.3, .6, .25, 1) calc(var(--cd, 0s) + .05s) both; }
+.section.is-inview .section__roots.roots-anim .root-twig { animation: akar-draw .6s cubic-bezier(.3, .6, .25, 1) calc(var(--cd, 0s) + .55s) both; }
+.section.is-inview .section__roots.roots-anim .root-leaf { animation: tunas-in .55s cubic-bezier(.34, 1.4, .5, 1) calc(var(--cd, 0s) + .8s) both; }
+.section.is-inview .section__roots.roots-anim .root-bud { animation: tunas-in .5s cubic-bezier(.34, 1.4, .5, 1) calc(var(--cd, 0s) + 1s) both; }
+
+/* Simpul pengikat di perbatasan dua section (menunggangi jahitan). */
+.section-tie {
+  position: absolute; top: 0; left: 50%; z-index: 2;
+  translate: -50% -50%;
+  width: clamp(7rem, 26vw, 10.5rem);
+  pointer-events: none;
+}
+.section-tie svg { display: block; width: 100%; height: auto; overflow: visible; }
+.section-tie .tie-thread { stroke: var(--accent-ink); stroke-width: 1.3; stroke-linecap: round; fill: none; opacity: .8; }
+.section-tie .tie-loop { stroke: var(--primary); stroke-width: 1.2; fill: none; opacity: .7; }
+.section-tie .tie-knot { stroke: var(--primary); stroke-width: 1.3; stroke-linejoin: round; fill: none; }
+.section-tie .tie-dot { --pop-o: 1; fill: var(--accent-ink); }
+
+.section__root .pop,
+.section-tie .pop { transform-box: fill-box; transform-origin: center; }
+
+.section-tie.tie-anim .draw {
+  stroke-dasharray: var(--len, 100);
+  stroke-dashoffset: var(--len, 100);
+}
+.section-tie.tie-anim .pop { opacity: 0; }
+.section.is-inview .section-tie.tie-anim .tie-thread { animation: simpul-draw .7s cubic-bezier(.25, .7, .25, 1) .05s both; }
+.section.is-inview .section-tie.tie-anim .tie-thread + .tie-thread { animation-delay: .16s; }
+.section.is-inview .section-tie.tie-anim .tie-loop { animation: simpul-draw .4s ease-out .62s both; }
+.section.is-inview .section-tie.tie-anim .tie-knot { animation: simpul-draw .45s cubic-bezier(.34, 1.2, .5, 1) .8s both; }
+.section.is-inview .section-tie.tie-anim .tie-dot { animation: tunas-in .45s cubic-bezier(.34, 1.5, .5, 1) 1.1s both; }
+
+@keyframes akar-draw { to { stroke-dashoffset: 0; } }
+@keyframes simpul-draw { to { stroke-dashoffset: 0; } }
+@keyframes tunas-in {
+  from { opacity: 0; scale: .4; }
+  to { opacity: var(--pop-o, 1); scale: 1; }
+}
+
+/* Latar section berselang-seling: motif islami & polos */
+.section--motif {
+  background:
+    url("../assets/img/motif-islami.svg") center / 96px repeat,
+    radial-gradient(circle at 12% 16%, rgba(201, 162, 75, .14), transparent 36%),
+    linear-gradient(180deg, var(--paper) 0%, var(--primary-soft) 100%);
+}
+.section--polos {
+  background: linear-gradient(180deg, var(--paper) 0%, var(--paper-warm) 100%);
+}
+
+/* Tombol */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .5rem;
+  min-height: 48px;
+  padding: .85rem 1.5rem;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  font-size: .95rem;
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform .15s ease, box-shadow .2s ease, background-color .2s ease, color .2s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.btn:hover { transform: translateY(-1px); }
+.btn:active { transform: translateY(0); }
+
+.btn--gold {
+  background: var(--accent);
+  color: var(--ink);
+  box-shadow: 0 10px 22px -12px rgba(138, 106, 36, .9);
+}
+.btn--gold:hover { background: #d6b164; }
+
+.btn--primary {
+  background: var(--primary);
+  color: var(--paper);
+  box-shadow: var(--shadow-sm);
+}
+.btn--primary:hover { background: var(--primary-deep); }
+
+.btn--ghost {
+  background: transparent;
+  color: var(--primary);
+  border-color: rgba(15, 81, 50, .4);
+}
+.btn--ghost:hover { background: rgba(15, 81, 50, .06); }
+
+/* Cover */
+.cover {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 100vh;
+  min-height: 100svh;
+  padding: clamp(2.5rem, 10vw, 5rem) var(--gutter) clamp(3.5rem, 12vw, 5rem);
+  overflow: hidden;
+  isolation: isolate;
+  color: var(--paper);
+  text-align: center;
+}
+
+.cover__bg {
+  position: absolute;
+  inset: 0;
+  z-index: -3;
+  background: var(--primary-deep) url("../assets/img/bg-cover.jpg") center / cover no-repeat;
+}
+.cover__bg::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(5, 30, 18, .74) 0%, rgba(5, 30, 18, .82) 55%, rgba(5, 30, 18, .94) 100%);
+}
+.cover::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  background: url("../assets/img/pattern.svg") center / 108px repeat;
+  opacity: .14;
+  pointer-events: none;
+}
+
+.cover__hero {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 0;
+  width: min(96vw, 26rem);
+  height: auto;
+  transform: translate(-50%, -52%);
+  opacity: .42;
+  pointer-events: none;
+}
+
+.cover__inner {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  justify-items: center;
+  gap: .55rem;
+  width: 100%;
+  max-width: 34rem;
+}
+
+.cover__bismillah {
+  font-size: clamp(.95rem, 3.6vw, 1.15rem);
+  line-height: 1.9;
+  color: var(--accent);
+}
+
+.cover .eyebrow { color: var(--accent); }
+
+.cover__name {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(2rem, 9.5vw, 3.5rem);
+  line-height: 1.12;
+  color: #fff;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+  text-shadow: 0 2px 22px rgba(0, 0, 0, .3);
+}
+
+.cover__meta {
+  font-size: clamp(.9rem, 3.6vw, 1rem);
+  color: rgba(253, 251, 246, .85);
+}
+
+.cover__date {
+  margin-top: .35rem;
+  font-size: clamp(.75rem, 3vw, .86rem);
+  font-weight: 600;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+/* Nama tamu dari ?to= — tampil hanya saat link membawa nama. */
+.cover__guest {
+  display: grid;
+  justify-items: center;
+  gap: .15rem;
+  margin-top: .85rem;
+}
+
+.cover__guest-label {
+  font-size: .74rem;
+  font-weight: 600;
+  letter-spacing: .13em;
+  text-transform: uppercase;
+  color: rgba(253, 251, 246, .85);
+}
+
+.cover__guest-name {
+  font-family: var(--font-display);
+  font-size: clamp(1.05rem, 4.6vw, 1.35rem);
+  line-height: 1.3;
+  color: #fff;
+  overflow-wrap: anywhere;
+  text-shadow: 0 2px 18px rgba(0, 0, 0, .3);
+}
+
+#openBtn {
+  margin-top: 1.15rem;
+  width: min(100%, 16rem);
+}
+
+.cover__ornament {
+  position: absolute;
+  bottom: max(1rem, env(safe-area-inset-bottom));
+  left: 50%;
+  width: min(64vw, 15rem);
+  transform: translateX(-50%);
+  color: var(--accent);
+  opacity: .8;
+}
+
+/* Cover: overlay saat terkunci, ambient, & koreografi buka */
+.cover-lock .cover {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  width: 100%;
+  height: 100vh;
+  height: 100svh;
+}
+
+/* Daun amplop: menutup cover sebelum dibuka, lalu terbelah ke kiri & kanan.
+   Hanya aktif saat cover terkunci (cover-lock); foto latar dipotong dua
+   (size 200%, posisi kiri/kanan) agar sambungan tengahnya mulus. */
+.cover__doors {
+  display: none;
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+html.cover-lock .cover__doors { display: block; }
+
+.cover__door {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 50%;
+  background-color: var(--primary-deep);
+  background-image:
+    linear-gradient(180deg, rgba(6, 34, 21, .86) 0%, rgba(5, 30, 18, .93) 100%),
+    url("../assets/img/pattern.svg"),
+    url("../assets/img/bg-cover.jpg");
+  background-size: auto, 108px, 200% 100%;
+  background-position: center, center, left center;
+  background-repeat: repeat, repeat, no-repeat;
+  will-change: transform;
+}
+.cover__door--left {
+  left: 0;
+  box-shadow:
+    inset 0 1px 0 rgba(201, 162, 75, .12),
+    inset 1px 0 0 rgba(201, 162, 75, .12),
+    inset 0 -1px 0 rgba(201, 162, 75, .12),
+    inset -18px 0 26px -18px rgba(0, 0, 0, .7),
+    16px 0 30px -14px rgba(4, 18, 11, .7);
+}
+.cover__door--right {
+  right: 0;
+  background-position: center, center, right center;
+  box-shadow:
+    inset 0 1px 0 rgba(201, 162, 75, .12),
+    inset -1px 0 0 rgba(201, 162, 75, .12),
+    inset 0 -1px 0 rgba(201, 162, 75, .12),
+    inset 18px 0 26px -18px rgba(0, 0, 0, .7),
+    -16px 0 30px -14px rgba(4, 18, 11, .7);
+}
+
+/* Medali/stempel di garis sambungan daun (di belakang teks cover) */
+.cover__seal {
+  display: none;
+  position: absolute;
+  left: 50%;
+  top: 3.5rem;
+  z-index: 1;
+  width: 46px;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%) rotate(45deg);
+  border: 1px solid rgba(201, 162, 75, .85);
+  border-radius: 8px;
+  background: linear-gradient(145deg, #0d5233, var(--primary-deep));
+  box-shadow: 0 8px 20px -10px rgba(0, 0, 0, .8), inset 0 0 0 3px rgba(201, 162, 75, .22);
+  place-items: center;
+  pointer-events: none;
+  animation: seal-in .9s cubic-bezier(.16, 1, .3, 1) .45s backwards;
+}
+html.cover-lock .cover__seal { display: grid; }
+.cover__seal::after {
+  content: "✦";
+  rotate: -45deg;
+  color: var(--accent);
+  font-size: 1.05rem;
+  line-height: 1;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, .5);
+}
+
+.cover__flourish {
+  position: absolute;
+  top: max(.9rem, env(safe-area-inset-top));
+  z-index: 0;
+  width: clamp(2.2rem, 6vw, 3.5rem);
+  aspect-ratio: 1;
+  background: url(../assets/img/bunga-flourish.svg) center / contain no-repeat;
+  opacity: .5;
+  pointer-events: none;
+  animation:
+    flourish-in .9s ease .35s backwards,
+    flourish-sway 7s 1.25s ease-in-out infinite alternate;
+}
+.cover__flourish--left { left: max(.9rem, env(safe-area-inset-left)); }
+.cover__flourish--right {
+  right: max(.9rem, env(safe-area-inset-right));
+  animation-delay: .45s, 1s;
+}
+
+.cover__petals {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  transition: opacity .4s ease;
+}
+.cover__petals span {
+  position: absolute;
+  top: 0;
+  left: var(--x, 50%);
+  width: clamp(10px, 3vw, 15px);
+  aspect-ratio: 1;
+  background: url(../assets/img/bunga-flourish.svg) center / contain no-repeat;
+  opacity: 0;
+  animation: petal-fall var(--dur, 17s) linear var(--delay, 0s) infinite;
+}
+.cover__petals span:nth-child(1) { --x: 9%;  --dur: 20s; --delay: -3s;  --drift: 34px; }
+.cover__petals span:nth-child(2) { --x: 24%; --dur: 16s; --delay: -9s;  --drift: -26px; }
+.cover__petals span:nth-child(3) { --x: 42%; --dur: 22s; --delay: -14s; --drift: 42px; }
+.cover__petals span:nth-child(4) { --x: 61%; --dur: 18s; --delay: -6s;  --drift: -32px; }
+.cover__petals span:nth-child(5) { --x: 78%; --dur: 21s; --delay: -17s; --drift: 24px; }
+.cover__petals span:nth-child(6) { --x: 92%; --dur: 15s; --delay: -11s; --drift: -38px; }
+
+@keyframes petal-fall {
+  0% { transform: translate3d(0, -10vh, 0) rotate(0deg); opacity: 0; }
+  12% { opacity: .2; }
+  80% { opacity: .14; }
+  100% { transform: translate3d(var(--drift, 30px), 110vh, 0) rotate(260deg); opacity: 0; }
+}
+
+.cover__inner { animation: cover-intro 1s cubic-bezier(.16, 1, .3, 1) .1s backwards; }
+.cover__hero { animation: cover-hero-in 1.5s ease .2s backwards; }
+
+@keyframes cover-intro {
+  from { opacity: 0; translate: 0 22px; scale: .97; }
+}
+@keyframes cover-hero-in {
+  from { opacity: 0; }
+}
+@keyframes flourish-in {
+  from { opacity: 0; scale: .6; }
+}
+@keyframes flourish-sway {
+  from { rotate: -8deg; }
+  to { rotate: 8deg; }
+}
+
+.cover-lock .cover__bg { animation: cover-drift 24s ease-in-out infinite alternate; }
+@keyframes cover-drift {
+  from { scale: 1.02; }
+  to { scale: 1.075; }
+}
+
+html.cover-lock .cover:not(.is-opening) #openBtn {
+  animation: cta-pulse 2.8s ease-in-out 1.4s infinite;
+}
+@keyframes cta-pulse {
+  0%, 100% { box-shadow: 0 10px 22px -12px rgba(138, 106, 36, .9); }
+  50% { box-shadow: 0 0 0 8px rgba(201, 162, 75, 0), 0 16px 30px -10px rgba(201, 162, 75, .75); }
+}
+#openBtn:disabled { pointer-events: none; }
+
+/* Saat dibuka: konten memudar, lalu daun amplop terbelah ke kiri & kanan */
+.cover.is-opening .cover__bg,
+.cover.is-opening::before {
+  animation: cover-bg-out .6s ease .35s forwards;
+}
+.cover.is-opening .cover__seal {
+  animation: seal-out .45s ease .3s forwards;
+}
+.cover.is-opening .cover__door--left {
+  animation: door-left-out 1.15s cubic-bezier(.7, 0, .25, 1) .5s forwards;
+}
+.cover.is-opening .cover__door--right {
+  animation: door-right-out 1.15s cubic-bezier(.7, 0, .25, 1) .5s forwards;
+}
+.cover.is-opening .cover__inner {
+  animation: cover-content-out .58s cubic-bezier(.4, 0, .2, 1) forwards;
+}
+.cover.is-opening .cover__hero {
+  animation: cover-hero-out .6s ease forwards;
+}
+.cover.is-opening .cover__ornament {
+  animation: cover-ornament-out .45s ease forwards;
+}
+.cover.is-opening .cover__flourish--left {
+  animation: flourish-out-left .72s cubic-bezier(.55, .06, .68, .19) forwards;
+}
+.cover.is-opening .cover__flourish--right {
+  animation: flourish-out-right .78s cubic-bezier(.55, .06, .68, .19) forwards;
+}
+.cover.is-opening .cover__petals { opacity: 0; }
+
+@keyframes cover-content-out {
+  to { opacity: 0; scale: 1.14; translate: 0 -10px; filter: blur(4px); }
+}
+@keyframes cover-bg-out {
+  to { opacity: 0; }
+}
+@keyframes seal-in {
+  from { opacity: 0; scale: .6; }
+}
+@keyframes seal-out {
+  to { opacity: 0; scale: 1.5; }
+}
+@keyframes door-left-out {
+  to { transform: translateX(-103%); }
+}
+@keyframes door-right-out {
+  to { transform: translateX(103%); }
+}
+@keyframes cover-hero-out {
+  to { opacity: 0; transform: translate(-50%, -60%) scale(1.14); }
+}
+@keyframes cover-ornament-out {
+  to { opacity: 0; transform: translate(-50%, 36px); }
+}
+@keyframes flourish-out-left {
+  to { opacity: 0; transform: translate(-170%, -80%) rotate(-30deg); }
+}
+@keyframes flourish-out-right {
+  to { opacity: 0; transform: translate(170%, -80%) rotate(30deg); }
+}
+
+/* Salam, doa & kepada — satu komposisi "surat" bertingkat: salam kecil,
+   judul, ribbon tamu, lalu kartu doa berbingkai tunggal. Padding bawah
+   menyisakan zona aman untuk panah gulir agar baris terakhir tidak
+   menempel tepi layar. */
+.section--salam {
+  padding-block: clamp(1.1rem, 3.5vw, 2rem) calc(clamp(1.1rem, 3.5vw, 2rem) + 2.6rem);
+}
+.section--salam .wrap {
+  display: flex;
+  flex-direction: column;
+  gap: .35rem;
+  margin-block: auto;
+}
+
+/* Saat latar foto aktif, section Salam memakai tint terang agar foto tetap
+   terlihat namun judul, lead, dan kartu tetap terbaca. */
+.has-page-scene #salam {
+  background:
+    url("../assets/img/motif-islami.svg") center / 96px repeat,
+    radial-gradient(circle at 12% 18%, rgba(201, 162, 75, .12), transparent 34%),
+    linear-gradient(180deg, rgba(253, 251, 246, .76) 0%, rgba(232, 243, 236, .8) 100%);
+}
+
+/* Detail Acara memakai foto latar di bawah tirai hitam: foto tetap tampil
+   sebagai foto (foto1.jpeg di backgrounds.photos[1]), sedangkan judul babak,
+   alamat, dan susunan acara dibalik ke krem terang agar teks tetap jelas.
+   Aksen emas gelap (--accent-ink) diganti versi terang supaya ornamen akar,
+   simpul, panah, dan garis waktu tidak hilang di atas latar gelap. Semua aturan
+   bergantung pada .has-page-scene, jadi section kembali ke gaya polos terang
+   bila backgrounds dikosongkan. */
+
+/* Foto babak ini diburamkan ringan (3px) dan hanya sedikit diredupkan: foto
+   tetap terbaca sebagai foto — permintaan pemilik — sementara huruf dijaga
+   oleh tirai di bawahnya. Posisi digeser ke atas agar bordir emas baju
+   mengisi zona teks, bukan wajah. */
+.page-scene__photo[data-scene-photo="1"] {
+  background-position: 50% 30%;
+  filter: blur(3px) brightness(.9) saturate(.92);
+}
+
+/* Tirai hitam berlapis: titik gelap ekstra di pusat layar (tempat judul,
+   alamat, dan agenda berada) menjaga kontras teks, sementara tepi layar lebih
+   terang agar foto1 tetap terlihat jelas. Intensitas diturunkan dari versi
+   awal (.46/.64/.86) agar foto lebih terasa, dengan bayangan teks sebagai
+   penyeimbang keterbacaan. */
+.has-page-scene #acara {
+  --accent-ink: var(--accent-soft);
+  background:
+    radial-gradient(88% 66% at 50% 46%, rgba(0, 0, 0, .4) 0%, transparent 72%),
+    radial-gradient(circle at 12% 18%, rgba(201, 162, 75, .14), transparent 38%),
+    linear-gradient(180deg, rgba(0, 0, 0, .52) 0%, rgba(0, 0, 0, .7) 100%);
+}
+.has-page-scene #acara .section__title { color: var(--paper); }
+.has-page-scene #acara .section__title::after {
+  background: linear-gradient(90deg, transparent, var(--accent-soft), transparent);
+}
+.has-page-scene #acara .section__lead,
+.has-page-scene #acara .agenda__note { color: rgba(253, 251, 246, .94); }
+.has-page-scene #acara .section__ornament { color: var(--accent-soft); }
+.has-page-scene #acara .card__label { color: var(--accent-lite); }
+
+/* Glow kertas pada judul & jam diganti bayangan gelap: di atas foto, glow
+   terang justru mengaburkan tepi huruf. */
+.has-page-scene #acara .card__title,
+.has-page-scene #acara .event-time {
+  color: var(--paper);
+  text-shadow: 0 1px 14px rgba(0, 0, 0, .55);
+}
+.has-page-scene #acara .event-address,
+.has-page-scene #acara .event-address-detail {
+  color: rgba(253, 251, 246, .94);
+  text-shadow: 0 1px 10px rgba(0, 0, 0, .5);
+}
+.has-page-scene #acara .agenda__title { color: rgba(253, 251, 246, .96); }
+.has-page-scene #acara .agenda__time { color: var(--accent-soft); }
+.has-page-scene #acara .agenda__dresscode { color: var(--accent-soft); }
+
+/* Garis waktu, titik agenda, dan pembatas atas agenda memakai emas terang:
+   emas gelap bawaan tenggelam di atas foto bertirai. */
+.has-page-scene #acara .agenda::before {
+  background: linear-gradient(180deg, rgba(233, 207, 147, .8), rgba(233, 207, 147, .18));
+}
+.has-page-scene #acara .agenda li::before {
+  background: var(--accent-soft);
+  box-shadow: 0 0 0 3px rgba(233, 207, 147, .16);
+}
+.has-page-scene #acara .card--agenda { border-top-color: rgba(233, 207, 147, .45); }
+
+/* Tombol di atas tirai gelap: primary diberi tepi tipis, ghost jadi krem. */
+.has-page-scene #acara .btn--primary { border-color: rgba(253, 251, 246, .22); }
+.has-page-scene #acara .btn--ghost {
+  color: var(--paper);
+  border-color: rgba(253, 251, 246, .55);
+}
+.has-page-scene #acara .btn--ghost:hover { background: rgba(253, 251, 246, .12); }
+
+.salam {
+  font-family: var(--font-display);
+  font-size: clamp(.95rem, 3.6vw, 1.12rem);
+  line-height: 1.5;
+  text-align: center;
+  color: var(--primary);
+  text-wrap: balance;
+}
+
+.section--salam .section__title { margin-top: .2rem; }
+
+.salam-card {
+  position: relative;
+  overflow: hidden;
+  margin-top: .7rem;
+  border: 1px solid rgba(201, 162, 75, .5);
+  border-radius: var(--radius);
+  background: var(--paper);
+  box-shadow: var(--shadow);
+}
+/* Bingkai dalam dipertahankan sebagai garis halus, bukan bingkai kedua. */
+.salam-card::after {
+  content: "";
+  position: absolute;
+  inset: .3rem;
+  z-index: 2;
+  border: 1px solid rgba(201, 162, 75, .16);
+  border-radius: calc(var(--radius) - 4px);
+  pointer-events: none;
+}
+
+/* Ribbon tamu: satu baris ringkas di puncak kartu, bukan blok tinggi. */
+.guest-card {
+  position: relative;
+  padding: .6rem 1rem .65rem;
+  border-bottom: 0;
+  border-radius: calc(var(--radius) - 2px) calc(var(--radius) - 2px) 0 0;
+  background: linear-gradient(145deg, var(--primary) 0%, var(--primary-deep) 100%);
+  color: var(--paper);
+  text-align: center;
+}
+.guest-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: url("../assets/img/pattern.svg") center / 104px repeat;
+  opacity: .2;
+  pointer-events: none;
+}
+.guest-card > * { position: relative; }
+.guest-card .eyebrow {
+  font-size: .66rem;
+  letter-spacing: .12em;
+  color: var(--accent-soft);
+}
+
+.guest-name {
+  margin-top: .1rem;
+  font-family: var(--font-display);
+  font-size: clamp(1rem, 4vw, 1.3rem);
+  line-height: 1.3;
+  color: #fff;
+  overflow-wrap: anywhere;
+}
+
+.guest-note {
+  margin-top: .15rem;
+  font-size: .72rem;
+  line-height: 1.4;
+  color: rgba(253, 251, 246, .75);
+}
+
+.quote {
+  position: relative;
+  padding: clamp(.95rem, 4vw, 1.5rem) clamp(1rem, 4.5vw, 1.75rem);
+  background: var(--paper);
+  text-align: center;
+}
+
+/* Ornamen pembuka doa: garis emas kiri-kanan dengan rosette di tengah. */
+.quote__rule {
+  display: flex;
+  align-items: center;
+  gap: .55rem;
+  width: min(13rem, 72%);
+  height: 1.05rem;
+  margin: 0 auto .55rem;
+  background: url("../assets/img/bunga-flourish.svg") center / 1.05rem no-repeat;
+}
+.quote__rule::before,
+.quote__rule::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+}
+.quote__rule::before { background: linear-gradient(90deg, transparent, rgba(201, 162, 75, .7)); }
+.quote__rule::after { background: linear-gradient(90deg, rgba(201, 162, 75, .7), transparent); }
+
+.quote__body { font-size: .94rem; color: var(--ink); }
+.quote__body p { white-space: pre-line; overflow-wrap: anywhere; }
+.quote__body p + p { margin-top: .8rem; }
+
+/* Blok doa: teks Arab, latin, dan artinya diberi gaya berbeda. */
+.quote__arab {
+  font-size: clamp(1rem, 4.4vw, 1.2rem);
+  line-height: 1.95;
+  color: var(--primary);
+}
+.quote__latin {
+  font-size: .87rem;
+  font-style: italic;
+  opacity: .76;
+}
+.quote__meaning {
+  font-size: .86rem;
+  line-height: 1.7;
+  color: var(--ink-soft);
+  text-align: left;
+}
+
+.quote__caption {
+  margin-top: .7rem;
+  padding-top: .5rem;
+  border-top: 1px solid rgba(201, 162, 75, .24);
+  font-size: .72rem;
+  letter-spacing: .04em;
+  color: var(--accent-ink);
+}
+.quote__caption::before {
+  content: "◆";
+  margin-right: .4rem;
+  font-size: .55rem;
+  vertical-align: .12em;
+  color: var(--accent);
+}
+
+/* Detail Acara */
+.card {
+  position: relative;
+  padding: clamp(1.35rem, 5.5vw, 1.9rem);
+  border: 1px solid rgba(201, 162, 75, .42);
+  border-radius: var(--radius);
+  background: var(--paper);
+  box-shadow: var(--shadow-sm);
+}
+
+/* Blok lokasi & susunan acara: desain teks penuh tanpa cangkang kartu —
+   kotak tak berbingkai hanya menjadi wadah penata isi (margin auto menjaga
+   isi tetap terpusat di dalam .wrap). */
+.card--location,
+.card--agenda {
+  width: min(100%, 27rem);
+  margin-inline: auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: .4rem clamp(1.1rem, 5vw, 1.6rem);
+  border: 0;
+  outline: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.card--location {
+  margin-top: .75rem;
+  text-align: center;
+}
+
+/* Susunan acara menyambung di bawah lokasi dalam section yang sama:
+   pembatas emas tipis jadi pemisah, bukan kartu kedua. */
+.card--agenda {
+  margin-top: .95rem;
+  padding-top: .95rem;
+  border-top: 1px solid rgba(201, 162, 75, .45);
+}
+
+/* Chip tanggal emas telanjang — tanpa pil, mengikuti desain teks penuh. */
+.card__label {
+  align-self: center;
+  font-size: .84rem;
+  font-weight: 600;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.event-time {
+  margin-top: .35rem;
+  font-family: var(--font-display);
+  font-size: clamp(1.9rem, 8vw, 2.4rem);
+  line-height: 1.1;
+  color: var(--primary);
+  text-shadow: 0 1px 14px rgba(253, 251, 246, .95), 0 0 2px rgba(253, 251, 246, .85);
+}
+
+.event-address {
+  margin-top: .45rem;
+  font-size: 1.05rem;
+  line-height: 1.5;
+  font-style: italic;
+  color: var(--ink-soft);
+  overflow-wrap: anywhere;
+  text-shadow: 0 1px 12px rgba(253, 251, 246, .9);
+}
+
+/* Baris alamat lengkap opsional (event.addressDetail). */
+.event-address-detail {
+  margin-top: .3rem;
+  font-size: 1rem;
+  line-height: 1.55;
+  color: var(--ink-soft);
+  overflow-wrap: anywhere;
+}
+
+/* Tombol lokasi & kalender: dua kolom otomatis bila ruang cukup (±360px ke
+   atas), bertumpuk di layar sempit. Label terpanjang tetap satu baris. */
+.event-actions {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(8.6rem, 1fr));
+  gap: .6rem;
+  margin-top: .95rem;
+}
+.event-actions .btn {
+  min-height: 46px;
+  padding-block: .7rem;
+  padding-inline: .4rem;
+  font-size: .8rem;
+}
+
+.card__title {
+  margin-bottom: .6rem;
+  font-family: var(--font-display);
+  font-size: clamp(1.25rem, 5vw, 1.55rem);
+  font-weight: 400;
+  line-height: 1.25;
+  color: var(--primary);
+  text-align: center;
+  text-shadow: 0 1px 14px rgba(253, 251, 246, .95), 0 0 2px rgba(253, 251, 246, .85);
+}
+
+/* Susunan acara: garis waktu bertitik emas di sisi kiri. */
+.agenda {
+  position: relative;
+  display: grid;
+  grid-template-columns: 5.4rem minmax(0, 1fr);
+  row-gap: .75rem;
+  column-gap: .8rem;
+  padding: 0 0 0 1.3rem;
+  list-style: none;
+}
+.agenda::before {
+  content: "";
+  position: absolute;
+  top: .45rem;
+  bottom: .45rem;
+  left: .3rem;
+  width: 2px;
+  border-radius: 2px;
+  background: linear-gradient(180deg, rgba(201, 162, 75, .75), rgba(201, 162, 75, .18));
+}
+.agenda li {
+  position: relative;
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: 5.4rem minmax(0, 1fr);
+  column-gap: .8rem;
+  align-items: baseline;
+}
+.agenda li::before {
+  content: "";
+  position: absolute;
+  top: .55rem;
+  left: -1.25rem;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 3px rgba(201, 162, 75, .22);
+}
+.agenda__time {
+  color: var(--primary);
+  font-size: 1.05rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  text-align: right;
+}
+.agenda__title { font-size: 1.05rem; line-height: 1.4; }
+
+/* Ponsel sempit: jam agenda dikecilkan sedikit dan jarak kolom dirapatkan
+   agar judul terpanjang ("Maulid & Tasyakuran") tetap satu baris. */
+@media (max-width: 429px) {
+  .agenda { column-gap: .6rem; }
+  .agenda li { column-gap: .6rem; }
+  .agenda__time { font-size: .9rem; }
+}
+
+/* Kolom jam selebar isinya (subgrid) supaya jam panjang seperti
+   "08.00 - Selesai" tidak pecah dan judul semua baris sejajar. */
+@supports (grid-template-columns: subgrid) {
+  .agenda { grid-template-columns: max-content minmax(0, 1fr); }
+  .agenda li { grid-template-columns: subgrid; }
+}
+@supports not (grid-template-columns: subgrid) {
+  .agenda__time { white-space: normal; }
+}
+
+/* Baris dress code opsional (event.dressCode) — teks telanjang tanpa chip. */
+.agenda__dresscode {
+  display: flex;
+  align-items: flex-start;
+  gap: .5rem;
+  margin-top: .9rem;
+  color: var(--accent-ink);
+  font-size: 1rem;
+  font-weight: 600;
+}
+.agenda__dresscode::before {
+  content: "✧";
+  font-size: 1rem;
+  line-height: 1.4;
+}
+
+/* Catatan penutup babak susunan acara — teks telanjang tanpa pembatas. */
+.agenda__note {
+  margin: .9rem auto 0;
+  max-width: 26rem;
+  font-size: .95rem;
+  line-height: 1.55;
+  font-style: italic;
+  color: var(--ink-soft);
+  text-align: center;
+  text-wrap: pretty;
+}
+
+/* Countdown */
+.section--countdown {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: var(--primary-deep);
+  color: var(--paper);
+}
+
+.countdown-scene {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  background: var(--primary-deep) url("../assets/img/masjid-night.webp") center / cover no-repeat;
+  opacity: .66;
+  transform: scale(1.025);
+  transition: opacity 1.2s ease, transform 9s ease-out;
+  will-change: translate;
+}
+.countdown-scene::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at 50% 30%, rgba(201, 162, 75, .16), transparent 42%),
+    linear-gradient(180deg, rgba(5, 30, 18, .7) 0%, rgba(5, 30, 18, .78) 52%, rgba(5, 30, 18, .92) 100%);
+}
+.section--countdown.is-inview .countdown-scene {
+  opacity: .84;
+  transform: scale(1.08);
+}
+.section--countdown::before,
+.section--countdown::after { opacity: .2; }
+.section--countdown .section__title { color: var(--paper); }
+.section--countdown .section__title::after {
+  background: linear-gradient(90deg, transparent, var(--accent-soft), transparent);
+}
+.section--countdown .section__lead { color: rgba(253, 251, 246, .74); }
+
+.countdown {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(.45rem, 2.4vw, 1rem);
+  margin-top: 1.7rem;
+}
+
+.count-box {
+  padding: clamp(.6rem, 2.5vw, 1rem) .2rem;
+  border: 1px solid rgba(233, 207, 147, .34);
+  border-radius: 14px;
+  background: linear-gradient(160deg, rgba(9, 48, 30, .72), rgba(5, 27, 17, .62));
+  box-shadow:
+    0 18px 32px -20px rgba(0, 0, 0, .85),
+    inset 0 1px 0 rgba(255, 255, 255, .08);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  text-align: center;
+}
+.count-box__num {
+  display: block;
+  font-family: var(--font-display);
+  font-size: clamp(1.3rem, 6.4vw, 2.1rem);
+  line-height: 1.1;
+  color: #f2d9a0;
+  font-variant-numeric: tabular-nums;
+}
+.count-box__num.is-tick {
+  animation: digit-tick .36s cubic-bezier(.2, .8, .2, 1);
+}
+@keyframes digit-tick {
+  from { opacity: .35; transform: translateY(-3px) scale(.94); }
+  to { opacity: 1; transform: none; }
+}
+.count-box__label {
+  display: block;
+  margin-top: .25rem;
+  font-size: clamp(.62rem, 2.5vw, .76rem);
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: rgba(253, 251, 246, .7);
+}
+
+.countdown__done {
+  margin-top: 1.5rem;
+  font-family: var(--font-display);
+  font-size: clamp(1.1rem, 4.6vw, 1.45rem);
+  color: var(--accent-soft);
+  text-align: center;
+}
+
+
+/* Galeri — foto utama + strip thumbnail */
+.gallery {
+  position: relative;
+  width: min(100%, 24rem);
+  margin: 1.4rem auto 0;
+}
+
+.gallery__viewport {
+  position: relative;
+  overflow-x: auto;
+  overflow-y: hidden;
+  height: clamp(15rem, 45vh, 22rem);
+  height: clamp(15rem, 45svh, 22rem);
+  border: 1px solid rgba(201, 162, 75, .52);
+  border-radius: calc(var(--radius) + 4px);
+  background: var(--primary-soft);
+  box-shadow: var(--shadow);
+  scroll-snap-type: x mandatory;
+  scroll-behavior: smooth;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  -webkit-overflow-scrolling: touch;
+}
+.gallery__viewport::-webkit-scrollbar { display: none; }
+
+.gallery__track {
+  display: flex;
+  align-items: stretch;
+  height: 100%;
+}
+
+.gallery__item {
+  position: relative;
+  display: block;
+  flex: 0 0 100%;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: var(--primary-deep);
+  cursor: zoom-in;
+  scroll-snap-align: center;
+  scroll-snap-stop: always;
+  overflow: hidden;
+  -webkit-tap-highlight-color: transparent;
+}
+.gallery__item img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform .6s cubic-bezier(.2, .7, .2, 1);
+}
+.gallery__item:focus-visible {
+  outline: 3px solid var(--accent-ink);
+  outline-offset: -5px;
+}
+
+/* Strip thumbnail sinkron dengan foto utama */
+.gallery__thumbs {
+  display: flex;
+  align-items: center;
+  gap: .55rem;
+  margin-top: .75rem;
+  padding: .2rem .1rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  scroll-behavior: smooth;
+  -webkit-overflow-scrolling: touch;
+}
+.gallery__thumbs::-webkit-scrollbar { display: none; }
+
+.gallery__thumb {
+  flex: 0 0 auto;
+  width: 4.35rem;
+  aspect-ratio: 1;
+  padding: 0;
+  border: 2px solid rgba(201, 162, 75, .28);
+  border-radius: calc(var(--radius) - 2px);
+  background: var(--primary-soft);
+  overflow: hidden;
+  cursor: pointer;
+  opacity: .68;
+  transition: opacity .25s ease, border-color .25s ease, transform .25s ease, box-shadow .25s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.gallery__thumb img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.gallery__thumb[aria-current="true"] {
+  opacity: 1;
+  border-color: var(--accent-ink);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 16px -10px rgba(8, 52, 31, .6);
+}
+.gallery__thumb:focus-visible {
+  outline: 3px solid var(--accent-ink);
+  outline-offset: 2px;
+}
+
+.gallery__bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(.4rem, 2vw, .7rem);
+  min-height: 32px;
+  margin-top: .3rem;
+}
+
+.gallery__counter {
+  min-width: 3.2em;
+  font-size: .7rem;
+  font-weight: 600;
+  letter-spacing: .08em;
+  color: var(--ink-soft);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+.gallery__toggle {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 1px solid rgba(15, 81, 50, .25);
+  border-radius: 50%;
+  background: rgba(253, 251, 246, .7);
+  color: var(--primary);
+  font-size: .62rem;
+  line-height: 1;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.gallery__toggle[aria-pressed="true"] {
+  border-color: var(--primary);
+  background: var(--primary);
+  color: var(--accent-soft);
+}
+.gallery__toggle:focus-visible {
+  outline: 3px solid var(--accent-ink);
+  outline-offset: 2px;
+}
+
+/* Di layar sangat sempit, geser kontrol terakhir agar tidak bertumpuk
+   dengan tombol musik melayang di kanan bawah. */
+@media (max-width: 340px) {
+  .gallery__bar { padding-right: 3.4rem; }
+}
+
+@media (hover: hover) {
+  .gallery__item:hover img { transform: scale(1.035); }
+  .gallery__thumb:hover { opacity: 1; }
+}
+
+/* Layar lebih lebar: panggung foto dan thumbnail lebih besar. */
+@media (min-width: 600px) {
+  .gallery__viewport {
+    height: clamp(18rem, 58vh, 26rem);
+    height: clamp(18rem, 58svh, 26rem);
+  }
+  .gallery__thumb { width: 4.8rem; }
+}
+
+/* Amplop */
+.card--amplop {
+  max-width: 28rem;
+  margin: 1.7rem auto 0;
+  background: linear-gradient(180deg, var(--paper) 0%, var(--paper-warm) 100%);
+  text-align: center;
+}
+
+.amplop__bank {
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  color: var(--primary);
+}
+
+.amplop__account {
+  margin-top: .45rem;
+  font-size: clamp(1.3rem, 6vw, 1.75rem);
+  font-weight: 700;
+  letter-spacing: .06em;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.amplop__holder {
+  margin-top: .2rem;
+  font-size: .88rem;
+  color: var(--ink-soft);
+}
+
+#copyAccount { width: 100%; margin-top: 1.25rem; }
+
+/* Penutup */
+.section--closing {
+  padding-block: clamp(1.6rem, 5vw, 3rem);
+  text-align: center;
+}
+
+/* Latar foto masjid (menara) untuk halaman terakhir. Tirai hitam tipis —
+   gradasi vertikal + pusat agak gelap — menjaga foto tetap terlihat sebagai
+   suasana, sementara judul, keluarga, tombol, dan kredit tetap terbaca.
+   Tirai sengaja ringan (maks 62%) supaya menara dan langit masih terbaca;
+   kontras teks krem diukur ulang lewat sampling piksel, bukan ditebak.
+   `background-position: center bottom` menaruh menara di dasar layar dan
+   membiarkan langit mengisi bagian atas. */
+.section--closing.section--bgphoto {
+  --accent-ink: var(--accent-soft);
+  background:
+    radial-gradient(84% 58% at 50% 44%, rgba(0, 0, 0, .42), transparent 78%),
+    linear-gradient(180deg, rgba(0, 0, 0, .58) 0%, rgba(0, 0, 0, .44) 40%, rgba(0, 0, 0, .62) 100%),
+    url("../assets/img/bgend.jpg") center bottom / cover no-repeat;
+}
+.section--closing.section--bgphoto .section__title {
+  color: var(--paper);
+  text-shadow: 0 1px 8px rgba(0, 0, 0, .4);
+}
+.section--closing.section--bgphoto .section__title::after {
+  background: linear-gradient(90deg, transparent, var(--accent-soft), transparent);
+}
+.section--closing.section--bgphoto .closing__text,
+.section--closing.section--bgphoto .closing__family { color: rgba(253, 251, 246, .88); }
+.section--closing.section--bgphoto .closing__host { color: var(--accent-lite); }
+.section--closing.section--bgphoto .site-credit { color: rgba(253, 251, 246, .72); }
+.section--closing.section--bgphoto .closing__actions {
+  /* Cincin emas dibuat lewat inset shadow, bukan border, supaya tinggi kartu
+     tidak bertambah dan penutup tetap muat satu layar di ponsel pendek. */
+  box-shadow: 0 14px 34px rgba(0, 0, 0, .42), inset 0 0 0 1px rgba(201, 162, 75, .42);
+}
+
+/* Kredit pembuat sebagai baris paling bawah undangan (setelah kartu aksi). */
+.site-credit {
+  margin-top: 1.1rem;
+  font-size: .7rem;
+  line-height: 1.5;
+  letter-spacing: .06em;
+  color: var(--ink-soft);
+  text-align: center;
+}
+
+/* Maskot pin: satu ilustrasi untuk dua section terakhir ----------------------
+   `.maskot-pin` membungkus Amplop Digital + Penutup. `.maskot-pin__stage`
+   menempel di layar (sticky, tinggi 0 supaya tidak menggeser alur), sehingga
+   ikon tampil di atas judul Amplop Digital dan tetap di posisi layar yang
+   sama sampai Penutup. Semua posisi diturunkan dari satu band: band =
+   `--pin-maskot-space` (tempat judul kedua section mulai), ikon berhenti
+   `--pin-maskot-gap` di atas band. Jadi jarak ikon → judul selalu sama. */
+.maskot-pin {
+  position: relative;
+  /* Band atas = y judul (40% layar, dekat posisi center konten). Ikon duduk
+     3.3rem = 2 baris teks body (1rem × 1.65) di atas judul. */
+  --pin-maskot-space: clamp(9rem, 40vh, 27rem);
+  --pin-maskot-h: min(24vh, 7.5rem);
+  --pin-maskot-w: calc(var(--pin-maskot-h) * 360 / 380);
+  --pin-maskot-gap: 3.3rem;
+  --pin-maskot-top: max(.4rem,
+    calc(var(--pin-maskot-space) - var(--pin-maskot-h) - var(--pin-maskot-gap)));
+}
+
+.maskot-pin__stage {
+  position: sticky;
+  top: var(--pin-maskot-top);
+  z-index: 3; /* di atas .wrap (1) dan .section-tie (2) */
+  height: 0;
+  display: grid;
+  justify-items: center;
+  pointer-events: none;
+}
+
+.maskot {
+  width: var(--pin-maskot-w, min(38vw, 9.5rem));
+  margin: 0;
+  pointer-events: none;
+  /* Bayangan netral: terbaca di latar terang Amplop maupun gelap Penutup. */
+  filter: drop-shadow(0 10px 20px rgba(8, 52, 31, .22));
+}
+
+/* Band atas dipesan di kedua section panggung pin: judul selalu mulai tepat
+   di ujung band, jadi jarak ikon → judul = `--pin-maskot-gap` secara pasti.
+   `margin-block-start` judul direset (bawaan <h2> ±20px akan menambah jarak). */
+#amplop,
+#penutup {
+  justify-content: flex-start;
+  padding-block-start: var(--pin-maskot-space);
+}
+
+.maskot-pin .section__title { margin-block-start: 0; }
+
+.closing__text {
+  margin-top: .9rem;
+  color: var(--ink-soft);
+}
+
+.closing__host {
+  margin-top: 1.5rem;
+  font-family: var(--font-display);
+  font-size: clamp(1.1rem, 4.4vw, 1.3rem);
+  color: var(--primary);
+}
+
+.closing__family {
+  margin-top: .3rem;
+  font-size: .9rem;
+  color: var(--ink-soft);
+}
+
+
+/* Aksi footer */
+.closing__actions {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(7.2rem, 1fr)); gap: .65rem;
+  width: 100%; max-width: 32rem; margin: 1.2rem auto 0; padding: .85rem;
+  border-radius: var(--radius); background: linear-gradient(145deg, var(--primary), var(--primary-deep));
+  box-shadow: var(--shadow);
+}
+.closing__actions .btn { min-height: 46px; padding-inline: .7rem; font-size: .88rem; }
+.closing__actions .btn--primary { background: var(--accent); color: var(--ink); box-shadow: none; }
+.closing__actions .btn--ghost { color: var(--paper); border-color: rgba(253, 251, 246, .5); }
+.closing__actions .btn:hover { filter: brightness(1.08); }
+.closing__actions .btn:focus-visible { outline-color: var(--accent); }
+
+/* Musik */
+.music-btn {
+  position: fixed;
+  right: max(1rem, env(safe-area-inset-right));
+  bottom: max(1rem, env(safe-area-inset-bottom));
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border: 1px solid rgba(201, 162, 75, .7);
+  border-radius: 50%;
+  background: var(--primary);
+  color: var(--accent);
+  font-size: 1.3rem;
+  line-height: 1;
+  cursor: pointer;
+  box-shadow: 0 10px 24px -10px rgba(6, 34, 21, .9);
+  -webkit-tap-highlight-color: transparent;
+}
+.music-btn:hover { background: var(--primary-deep); }
+.music-btn[aria-pressed="true"] {
+  background: var(--accent);
+  color: var(--ink);
+}
+.music-btn:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+.music-btn__icon { pointer-events: none; }
+.music-btn[aria-pressed="true"]::after {
+  content: "";
+  position: absolute;
+  inset: -5px;
+  border: 2px solid rgba(201, 162, 75, .6);
+  border-radius: 50%;
+  pointer-events: none;
+  animation: music-ring 2.2s ease-out infinite;
+}
+@keyframes music-ring {
+  from { transform: scale(.92); opacity: .9; }
+  to { transform: scale(1.3); opacity: 0; }
+}
+
+/* Lightbox */
+.lightbox {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  max-width: 100%;
+  height: 100%;
+  max-height: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: rgba(5, 20, 13, .97);
+  color: var(--paper);
+  overflow: hidden;
+}
+.lightbox[open] { display: grid; place-items: center; }
+.lightbox::backdrop { background: rgba(5, 20, 13, .85); }
+.lightbox[open] { animation: lightbox-in .28s ease both; }
+.lightbox[open]::backdrop { animation: lightbox-backdrop-in .28s ease both; }
+.lightbox[open] .lightbox__figure { animation: lightbox-figure-in .34s cubic-bezier(.16, 1, .3, 1) both; }
+.lightbox.is-closing { animation: lightbox-out .22s ease forwards; }
+.lightbox.is-closing::backdrop { animation: lightbox-backdrop-out .22s ease forwards; }
+.lightbox.is-closing .lightbox__figure { animation: lightbox-figure-out .2s ease forwards; }
+@keyframes lightbox-in { from { opacity: 0; } }
+@keyframes lightbox-out { to { opacity: 0; } }
+@keyframes lightbox-backdrop-in { from { opacity: 0; } }
+@keyframes lightbox-backdrop-out { to { opacity: 0; } }
+@keyframes lightbox-figure-in {
+  from { opacity: 0; scale: .92; }
+}
+@keyframes lightbox-figure-out {
+  to { opacity: 0; scale: .96; }
+}
+
+.lightbox__figure {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: .8rem;
+  max-width: 100%;
+  max-height: 100%;
+  padding: 3.5rem 1rem 1.5rem;
+}
+.lightbox__figure img {
+  width: auto;
+  max-width: min(92vw, 60rem);
+  max-height: 74svh;
+  height: auto;
+  border-radius: 12px;
+  object-fit: contain;
+  background: rgba(253, 251, 246, .05);
+}
+.lightbox__caption {
+  font-size: .82rem;
+  color: rgba(253, 251, 246, .78);
+  text-align: center;
+}
+
+.lightbox__btn,
+.lightbox__close {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border: 1px solid rgba(253, 251, 246, .32);
+  border-radius: 50%;
+  background: rgba(253, 251, 246, .08);
+  color: var(--paper);
+  line-height: 1;
+  cursor: pointer;
+}
+.lightbox__btn { top: 50%; transform: translateY(-50%); font-size: 1.9rem; }
+.lightbox__btn--prev { left: max(.6rem, env(safe-area-inset-left)); }
+.lightbox__btn--next { right: max(.6rem, env(safe-area-inset-right)); }
+.lightbox__close {
+  top: max(.8rem, env(safe-area-inset-top));
+  right: max(.8rem, env(safe-area-inset-right));
+  font-size: 1.5rem;
+}
+.lightbox__btn:hover,
+.lightbox__close:hover { background: rgba(253, 251, 246, .18); }
+
+body.is-lightbox-open { overflow: hidden; }
+
+/* Progres gulir, navigasi titik, gulir otomatis */
+.scroll-progress {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 70;
+  height: 3px;
+  background: rgba(15, 81, 50, .12);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .35s ease;
+}
+.scroll-progress.is-visible { opacity: 1; }
+.scroll-progress__bar {
+  display: block;
+  width: 0;
+  height: 100%;
+  background: linear-gradient(90deg, var(--primary), var(--accent));
+  transition: width .3s ease;
+}
+
+.section-dots {
+  position: fixed;
+  top: 50%;
+  right: 0;
+  z-index: 45;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 0;
+  border-radius: 999px;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-50%);
+  transition: opacity .35s ease, visibility .35s ease;
+}
+.section-dots.is-visible { opacity: 1; visibility: visible; }
+.section-dots__btn {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.section-dots__btn::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border: 1.5px solid var(--accent-ink);
+  border-radius: 50%;
+  background: transparent;
+  transition: transform .25s ease, background-color .25s ease;
+}
+.section-dots__btn:hover::before { transform: scale(1.25); }
+.section-dots__btn[aria-current="true"]::before {
+  background: var(--accent);
+  border-color: var(--accent-ink);
+  transform: scale(1.35);
+}
+.section-dots__btn:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: -2px; border-radius: 50%; }
+.section-dots__label {
+  position: absolute;
+  top: 50%;
+  right: calc(100% + .15rem);
+  display: none;
+  padding: .2rem .55rem;
+  border-radius: 999px;
+  background: var(--primary-deep);
+  color: var(--paper);
+  font-size: .66rem;
+  font-weight: 600;
+  letter-spacing: .04em;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(-50%) translateX(4px);
+  transition: opacity .2s ease, transform .2s ease;
+}
+.section-dots__btn:hover .section-dots__label,
+.section-dots__btn:focus-visible .section-dots__label {
+  opacity: 1;
+  transform: translateY(-50%) translateX(0);
+}
+
+.autoscroll-btn {
+  position: fixed;
+  left: max(1rem, env(safe-area-inset-left));
+  bottom: max(1rem, env(safe-area-inset-bottom));
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  padding: 0;
+  border: 1px solid rgba(201, 162, 75, .7);
+  border-radius: 50%;
+  background: var(--primary);
+  color: var(--accent);
+  font-size: .95rem;
+  line-height: 1;
+  cursor: pointer;
+  box-shadow: 0 10px 24px -10px rgba(6, 34, 21, .9);
+  transition: background-color .2s ease, color .2s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.autoscroll-btn:hover { background: var(--primary-deep); }
+.autoscroll-btn[aria-pressed="true"] { background: var(--accent); color: var(--ink); }
+.autoscroll-btn:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+.autoscroll-btn__icon { pointer-events: none; }
+
+.cover-lock .scroll-progress,
+.cover-lock .section-dots,
+.cover-lock .autoscroll-btn { opacity: 0; visibility: hidden; }
+
+/* Toast */
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(1.4rem + env(safe-area-inset-bottom));
+  z-index: 80;
+  max-width: calc(100vw - 2rem);
+  padding: .65rem 1.05rem;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--paper);
+  font-size: .85rem;
+  text-align: center;
+  opacity: 0;
+  transform: translate(-50%, 1rem);
+  pointer-events: none;
+  transition: opacity .25s ease, transform .25s ease;
+}
+.toast.is-visible { opacity: 1; transform: translate(-50%, 0); }
+
+.noscript {
+  padding: 1rem;
+  background: var(--primary-soft);
+  color: var(--primary);
+  text-align: center;
+}
+
+
+/* Cover lock & snap */
+.section {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 100vh;
+  min-height: 100svh;
+}
+
+/* Section setinggi satu layar dengan gulir internal: #salam, #acara, #galeri.
+   Isi yang lebih tinggi dari layar digulir di dalam section; roda mouse
+   digulir dulu isinya, baru pindah section di batas (lihat setupSnapWheel). */
+#salam,
+#acara,
+#galeri {
+  justify-content: flex-start;
+  height: 100vh;
+  height: 100svh;
+  overflow-y: auto;
+}
+
+/* Detail Acara satu panel: ritme atas dirapatkan dan dasar menyisakan zona
+   aman setinggi tombol musik melayang, supaya baris terakhir + panah tidak
+   tertutup tombol; bila isi lebih tinggi, section menggulir. */
+#acara {
+  padding-block: clamp(1rem, 3vw, 1.5rem) max(3.6rem, calc(3.2rem + env(safe-area-inset-bottom)));
+}
+#acara .wrap { margin-block: auto; }
+
+/* Kepala babak dirapatkan: ornamen, judul, dan lead tidak memakan ruang yang
+   dibutuhkan blok waktu + susunan acara. */
+#acara .section__ornament { width: min(9rem, 44vw); margin-bottom: .55rem; }
+#acara .section__title::after { width: 56px; margin-top: .55rem; }
+#acara .section__lead {
+  max-width: 25rem;
+  margin-top: .6rem;
+  margin-inline: auto;
+  font-size: clamp(.86rem, 3.6vw, .95rem);
+  line-height: 1.6;
+  text-wrap: pretty;
+}
+
+/* Panah gulir antar-bagian. Markup mengikuti gaya Divi
+   (.scroll-down-link.scroll-down-arrow), tetapi font ETmodules tidak dimuat,
+   jadi chevron digambar dari border ::before. Posisi dasar: dasar section. */
+.scroll-down-link {
+  position: absolute;
+  left: 50%;
+  bottom: clamp(.8rem, 2.4vh, 1.5rem);
+  z-index: 4;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  flex: none;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  color: var(--accent-ink);
+}
+.scroll-down-link::before {
+  content: "";
+  width: .66rem;
+  height: .66rem;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  rotate: 45deg;
+  translate: 0 -.1rem;
+  animation: scroll-down-bob 1.6s ease-in-out infinite;
+}
+.scroll-down-link--up::before { rotate: -135deg; }
+.scroll-down-link:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 2px; }
+.section--countdown .scroll-down-link { color: var(--accent-soft); }
+
+/* Salam & galeri menggulir di dalam section: panah ikut arus konten dan
+   didorong ke dasar lewat margin auto — tak pernah menimpa isi. Bila isi
+   section lebih tinggi dari layar, panah muncul di ujung gulir internal. */
+#salam > .scroll-down-link,
+#galeri > .scroll-down-link {
+  position: static;
+  left: auto;
+  bottom: auto;
+  transform: none;
+  align-self: center;
+  margin-top: auto;
+  margin-bottom: .3rem;
+}
+
+/* Detail Acara: isi dipusatkan oleh margin auto .wrap, dan panah ikut
+   terdorong ke dasar section (margin-top 0, bukan auto, agar tidak melayang
+   di antara sisa ruang). */
+#acara > .scroll-down-link {
+  position: static;
+  left: auto;
+  bottom: auto;
+  transform: none;
+  align-self: center;
+  margin-bottom: clamp(.8rem, 2vh, 1.1rem);
+}
+
+@keyframes scroll-down-bob {
+  0%, 100% { translate: 0 -.1rem; }
+  50% { translate: 0 .28rem; }
+}
+
+/* Ornamen pembuka section (mis. #acara). */
+.section__ornament {
+  display: block;
+  width: min(11rem, 58vw);
+  margin: 0 auto 1.1rem;
+  color: var(--accent);
+}
+
+/* Fade bawah #salam: hanya aktif di layar pendek saat doa panjang kemungkinan
+   meluap. Elemen sticky ikut menggulir di dalam section (bukan overlay tetap)
+   sehingga memberi isyarat "masih ada lanjutan" tanpa memotong teks mentah. */
+.salam__fade { display: none; }
+
+@media (max-height: 720px) and (max-width: 767px) {
+  .salam__fade {
+    display: block;
+    position: sticky;
+    bottom: 0;
+    z-index: 3;
+    flex: none;
+    align-self: stretch;
+    height: 1.9rem;
+    margin-top: -1.9rem;
+    background: linear-gradient(180deg, rgba(253, 251, 246, 0), rgba(253, 251, 246, .88) 76%);
+    pointer-events: none;
+  }
+}
+
+/* Tanpa lapisan fade di dasar #acara: elemen absolut/sticky di dalam wadah
+   gulir ikut bergeser bersama isi, sehingga justru meredupkan baris catatan.
+   Isyarat lanjutan cukup dari panah + ruang aman bawah. */
+
+@supports (scroll-snap-type: y mandatory) {
+  html { scroll-snap-type: y mandatory; }
+
+  .cover,
+  .section {
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+  }
+}
+
+.reveal { opacity: 0; transform-origin: 50% 80%; }
+.reveal.in-view {
+  opacity: 1;
+  animation: reveal-in .68s cubic-bezier(.16, 1, .3, 1) var(--reveal-delay, 0ms) backwards;
+}
+.reveal-from-top .reveal { --reveal-y: -20px; }
+
+@keyframes reveal-in {
+  from { opacity: 0; translate: 0 var(--reveal-y, 20px); scale: .94; filter: blur(5px); }
+  60% { filter: blur(0); }
+  to { opacity: 1; translate: 0 0; scale: 1; filter: blur(0); }
+}
+
+
+/* Tablet & desktop */
+@media (min-width: 600px) {
+  #openBtn { width: auto; min-width: 16rem; }
+
+  #copyAccount { width: auto; min-width: 13rem; }
+}
+
+@media (min-width: 768px) {
+  :root { --wrap: 46rem; }
+
+  .salam-card { display: grid; grid-template-columns: minmax(12rem, 14rem) minmax(0, 1fr); }
+  .guest-card {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 1.35rem 1.15rem;
+    border-right: 1px solid rgba(201, 162, 75, .38);
+    border-bottom: 0;
+    border-radius: calc(var(--radius) - 2px) 0 0 calc(var(--radius) - 2px);
+  }
+  .quote {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 1.4rem 1.6rem;
+  }
+  .quote__rule { width: min(12rem, 60%); }
+  .quote__meaning { text-align: left; }
+
+  .cover__hero { width: min(70vw, 30rem); }
+  .quote__body { font-size: 1.02rem; }
+}
+
+/* Layar pendek (≤780px tinggi): rapatkan ritme section Salam agar isi tidak
+   menyambung sampai tepi bawah layar. */
+@media (max-height: 780px) {
+  .section.section--salam { padding-block: .9rem calc(.9rem + 2.4rem); }
+  .salam { font-size: .92rem; line-height: 1.45; }
+  .section--salam .section__title { font-size: 1.35rem; }
+  .section--salam .section__title::after { margin-top: .5rem; }
+  .salam-card { margin-top: .55rem; }
+  .guest-card { padding: .45rem .9rem .5rem; }
+  .guest-card .eyebrow { font-size: .6rem; }
+  .guest-name { font-size: 1rem; }
+  .guest-note { margin-top: .1rem; font-size: .66rem; }
+  .quote { padding: .8rem .95rem; }
+  .quote__rule { height: .9rem; margin-bottom: .4rem; background-size: .9rem; }
+  .quote__arab { font-size: 1rem; line-height: 1.85; }
+  .quote__meaning { font-size: .8rem; line-height: 1.6; }
+  .quote__body p + p { margin-top: .6rem; }
+  .quote__caption { margin-top: .5rem; padding-top: .4rem; }
+}
+
+/* Layar sangat pendek (≤680px tinggi, mis. 360×640): satu tingkat lebih rapat
+   lagi supaya kartu doa + caption tamat di dalam satu layar. */
+@media (max-height: 680px) {
+  .section.section--salam { padding-block: .7rem calc(.7rem + 2rem); }
+  .salam { font-size: .86rem; line-height: 1.4; }
+  .section--salam .section__title { font-size: 1.2rem; }
+  .section--salam .section__title::after { margin-top: .4rem; }
+  .salam-card { margin-top: .45rem; }
+  .guest-card { padding: .35rem .8rem .4rem; }
+  .guest-card .eyebrow { font-size: .56rem; }
+  .guest-name { font-size: .95rem; }
+  .guest-note { margin-top: .05rem; font-size: .62rem; }
+  .quote { padding: .65rem .85rem; }
+  .quote__rule { height: .8rem; margin-bottom: .3rem; background-size: .8rem; }
+  .quote__arab { font-size: .95rem; line-height: 1.75; }
+  .quote__meaning { font-size: .76rem; line-height: 1.5; }
+  .quote__body p + p { margin-top: .5rem; }
+  .quote__caption { margin-top: .45rem; padding-top: .35rem; font-size: .68rem; }
+
+  /* Detail Acara: satu tingkat lebih rapat agar blok waktu + susunan acara
+     muat tanpa menyisakan baris di bawah zona aman tombol musik. */
+  #acara { padding-block: .7rem max(3.2rem, calc(2.8rem + env(safe-area-inset-bottom))); }
+  #acara .section__ornament { width: min(7rem, 38vw); margin-bottom: .4rem; }
+  #acara .section__title::after { margin-top: .4rem; }
+  #acara .section__lead { margin-top: .45rem; font-size: .84rem; line-height: 1.55; }
+  .card--location { margin-top: .5rem; }
+  .card__label { font-size: .74rem; letter-spacing: .12em; }
+  .event-time { margin-top: .25rem; font-size: 1.55rem; }
+  .event-address { margin-top: .35rem; font-size: .95rem; }
+  .event-actions { margin-top: .7rem; gap: .45rem; }
+  .event-actions .btn { min-height: 42px; padding-block: .55rem; padding-inline: .35rem; font-size: .8rem; }
+  .card--agenda { margin-top: .6rem; padding-top: .7rem; }
+  .card__title { margin-bottom: .45rem; font-size: 1.1rem; }
+  .agenda { row-gap: .45rem; }
+  .agenda__time, .agenda__title { font-size: .9rem; }
+  .agenda__note { margin-top: .55rem; font-size: .84rem; line-height: 1.45; }
+}
+
+@media (min-width: 1024px) {
+  .section { padding-block: clamp(3.5rem, 6vw, 5rem); }
+
+  .section-dots {
+    gap: .4rem;
+    padding: .5rem .28rem;
+    background: rgba(253, 251, 246, .6);
+    box-shadow: var(--shadow-sm);
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+  }
+  .section-dots__label { display: block; }
+}
+
+/* Tinggi layar pendek (ponsel mendatar, jendela rendah): rapatkan penutup
+   supaya aksi RSVP/bagikan tidak terdorong keluar layar. */
+@media (max-height: 640px) {
+  .section--closing { padding-block: .9rem; }
+  .section--closing .section__title { font-size: 1.25rem; }
+  .section--closing .section__title::after { margin-top: .45rem; }
+  .closing__text { margin-top: .7rem; font-size: .85rem; line-height: 1.55; }
+  .closing__host { margin-top: .8rem; font-size: 1.05rem; }
+  .closing__family { margin-top: .2rem; font-size: .8rem; }
+  .closing__actions { margin-top: .8rem; padding: .7rem; gap: .5rem; }
+  .closing__actions .btn { min-height: 42px; font-size: .82rem; }
+  .site-credit { margin-top: .6rem; font-size: .64rem; }
+
+  /* Sisa ruang di dasar agar baris kredit tidak tertimpa tombol musik
+     melayang dan panah kembali ke atas. */
+  #penutup { padding-bottom: 4.4rem; }
+}
+
+/* Layar sedang-pendek: band (posisi judul) dan ikon menyusut supaya judul
+   tetap 2 baris di bawah ikon, dan judul + isi tetap muat satu layar. */
+@media (max-height: 700px) {
+  .maskot-pin {
+    --pin-maskot-space: 27vh;
+    --pin-maskot-h: min(18vh, 4.5rem);
+  }
+}
+
+@media (max-height: 600px) {
+  .maskot-pin {
+    --pin-maskot-space: 19vh;
+    --pin-maskot-h: min(16vh, 3rem);
+  }
+}
+
+/* Layar sangat pendek: cover, amplop, dan babak Detail Acara dirapatkan agar
+   muat tanpa terpotong. Penutup & amplop diberi gulir dalam (ala #salam /
+   #galeri) sebagai jaring aman bila isi tetap lebih tinggi dari layar. */
+@media (max-height: 480px) {
+  .cover { padding: .9rem var(--gutter) 1rem; }
+  .cover__inner { gap: .3rem; }
+  .cover__bismillah { font-size: .8rem; line-height: 1.5; }
+  .cover .eyebrow { font-size: .64rem; }
+  .cover__name { font-size: clamp(1.4rem, 2.6vh + 1.1rem, 2.25rem); }
+  .cover__meta { font-size: .78rem; }
+  .cover__date { margin-top: .1rem; font-size: .66rem; }
+  .cover__guest { margin-top: .4rem; gap: 0; }
+  .cover__guest-label { font-size: .6rem; }
+  .cover__guest-name { font-size: .95rem; }
+  #openBtn { margin-top: .55rem; min-height: 42px; padding-block: .6rem; font-size: .85rem; }
+  .cover__ornament { display: none; }
+  .cover-lock .cover { overflow-y: auto; overscroll-behavior: contain; }
+  /* Saat cover menjadi wadah gulir, latar beranimasi & foto besar bisa
+     melebihi kotak dan memicu gulir palsu — matikan/kecilkan. */
+  .cover-lock .cover__bg { animation: none; scale: 1; }
+  .cover__hero { width: min(38vw, 12rem); }
+
+  /* Band maskot pin di layar sangat pendek: kecil, jarak 2 baris body
+     menyusut ke 2rem supaya judul + kartu tetap muat satu layar. */
+  .maskot-pin {
+    --pin-maskot-space: 16vh;
+    --pin-maskot-h: min(12vh, 2.5rem);
+    --pin-maskot-gap: 2rem;
+  }
+
+  #amplop {
+    justify-content: flex-start;
+    height: 100vh;
+    height: 100svh;
+    padding-block: var(--pin-maskot-space) .6rem;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  #amplop .section__title { font-size: 1.15rem; }
+  #amplop .section__title::after { margin-top: .45rem; }
+  #amplop .section__lead { margin-top: .4rem; font-size: .8rem; }
+  #amplop .card--amplop { margin-top: .7rem; padding: .9rem 1rem; }
+  .amplop__bank { font-size: .9rem; }
+  .amplop__account { margin-top: .2rem; font-size: 1.15rem; }
+  .amplop__holder { margin-top: .1rem; font-size: .75rem; }
+  #copyAccount { margin-top: .65rem; min-height: 40px; padding-block: .55rem; font-size: .82rem; }
+
+  #penutup {
+    justify-content: flex-start;
+    height: 100vh;
+    height: 100svh;
+    /* 2rem cukup: panah kembali ke atas sudah ikut arus isi (bukan absolut),
+       jadi tidak perlu sisa 3.2rem untuk menghindari tombol musik. */
+    padding-block: var(--pin-maskot-space) 2rem;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  #penutup .section__title { font-size: 1.1rem; }
+  .closing__text { margin-top: .4rem; font-size: .8rem; line-height: 1.5; }
+  .closing__host { margin-top: .4rem; font-size: .95rem; }
+  .closing__family { margin-top: .15rem; font-size: .75rem; }
+  .closing__actions { margin-top: .5rem; padding: .55rem; gap: .4rem; }
+  .closing__actions .btn { min-height: 40px; font-size: .78rem; }
+  .site-credit { margin-top: .4rem; font-size: .6rem; }
+
+  /* Panah ikut arus isi saat section menjadi wadah gulir. */
+  #amplop > .scroll-down-link,
+  #penutup > .scroll-down-link {
+    position: static;
+    left: auto;
+    bottom: auto;
+    transform: none;
+    align-self: center;
+    margin-top: .4rem;
+    margin-bottom: 0;
+  }
+
+  #acara { padding-block: .6rem max(3rem, calc(2.6rem + env(safe-area-inset-bottom))); }
+  #acara .section__ornament { width: min(6rem, 34vw); margin-bottom: .3rem; }
+  #acara .section__lead { margin-top: .4rem; font-size: .8rem; line-height: 1.5; }
+  .card--location,
+  .card--agenda { padding-inline: 1rem; }
+  .card--location { margin-top: .4rem; }
+  .card--agenda { margin-top: .5rem; padding-top: .6rem; }
+  .card__label { font-size: .7rem; letter-spacing: .1em; }
+  .event-time { margin-top: .2rem; font-size: 1.4rem; }
+  .event-address { margin-top: .3rem; font-size: .88rem; }
+  .event-address-detail { margin-top: .2rem; font-size: .8rem; line-height: 1.5; }
+  .event-actions { margin-top: .55rem; gap: .4rem; }
+  .event-actions .btn { min-height: 40px; padding-block: .45rem; padding-inline: .3rem; font-size: .78rem; }
+  .card__title { margin-bottom: .4rem; font-size: 1.05rem; }
+  .agenda { row-gap: .4rem; column-gap: .7rem; padding-left: 1rem; }
+  .agenda li { column-gap: .7rem; }
+  .agenda li::before { top: .4rem; left: -.95rem; width: 8px; height: 8px; }
+  .agenda::before { left: .5rem; }
+  .agenda__time { font-size: .82rem; }
+  .agenda__title { font-size: .82rem; line-height: 1.35; }
+  .agenda__dresscode { margin-top: .5rem; font-size: .8rem; }
+  .agenda__note { margin-top: .45rem; font-size: .78rem; line-height: 1.4; }
+}
+
+/* Kurangi gerak */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: .01ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+    transition-delay: 0ms !important;
+  }
+
+  .reveal,
+  .reveal.in-view {
+    opacity: 1;
+    animation: none;
+    transform: none;
+  }
+
+  /* Ornamen akar & simpul tampil statis tergambar penuh
+     (kontainernya tidak menerima kelas animasi saat reduced motion). */
+
+  .cover__petals { display: none; }
+  .section-dots,
+  .scroll-progress,
+  .autoscroll-btn { transition: none; }
+
+  .page-scene,
+  .page-scene__photo,
+  .countdown-scene { transition: none; }
+  .page-scene__photo { transform: scale(1.04); }
+  .gallery__viewport { scroll-behavior: auto; }
+  .gallery__item img { transition: none; }
+
+  /* Paralaks dimatikan. */
+  .page-scene,
+  .page-scene__photo,
+  .countdown-scene { translate: none; }
+}
+

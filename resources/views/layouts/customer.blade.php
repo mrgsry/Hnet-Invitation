@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <title>{{ config('app.name', 'KhitanInvitation') }}</title>
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
+</head>
+<body class="bg-paper font-sans text-ink antialiased">
+    <header class="border-b border-border bg-white shadow-sm">
+        <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-8">
+            <a href="{{ route('customer.dashboard') }}" class="text-lg font-bold tracking-tight text-brand">
+                Khitan<span class="text-accent-ink">Invitation</span>
+            </a>
+            <nav class="flex items-center gap-4 text-sm">
+                <a href="{{ route('customer.dashboard') }}" class="hover:text-accent-ink">Undangan Saya</a>
+                <a href="{{ route('profile.edit') }}" class="hover:text-accent-ink">Profil</a>
+                <form method="POST" action="{{ route('logout') }}">
+                    @csrf
+                    <button type="submit" class="rounded-full bg-brand px-4 py-1.5 font-medium text-paper hover:bg-brand-dark">Keluar</button>
+                </form>
+            </nav>
+        </div>
+    </header>
+
+    <main class="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+        {{ $slot }}
+    </main>
+
+    <footer class="border-t border-border bg-white py-4 text-center text-xs text-gray-500">
+        © {{ date('Y') }} HNET Solution — KhitanInvitation
+    </footer>
+</body>
+</html>

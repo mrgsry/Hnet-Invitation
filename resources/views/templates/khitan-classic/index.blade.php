@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>{{ $meta['title'] }}</title>
+  <meta name="description" content="{{ $meta['description'] }}">
+  <meta name="theme-color" content="#0f5132">
+  @unless($isPreview)
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="{{ $meta['title'] }}">
+  <meta property="og:title" content="{{ $meta['title'] }}">
+  <meta property="og:description" content="{{ $meta['description'] }}">
+  <meta property="og:url" content="{{ $meta['ogUrl'] }}">
+  <meta property="og:image" content="{{ $meta['ogImage'] }}">
+  <meta property="og:image:width" content="864">
+  <meta property="og:image:height" content="1152">
+  <meta property="og:image:alt" content="{{ $meta['title'] }}">
+  <meta name="twitter:card" content="summary_large_image">
+  @endunless
+  @if($noindex)<meta name="robots" content="noindex, nofollow">@endif
+  <link rel="icon" href="{{ asset('templates/khitan-classic/assets/img/pattern.svg') }}" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Marcellus&family=Plus+Jakarta+Sans:wght@400;600;700&display=swap">
+  <link rel="stylesheet" href="{{ asset('templates/khitan-classic/css/style.css') }}?v=3">
+</head>
+<body>
+  @if($isPreview)
+    {{-- Banner preview katalog (docs/05 §4): tipis, dapat ditutup. --}}
+    <style>
+      .preview-banner{position:fixed;inset:0 0 auto 0;z-index:9999;display:flex;align-items:center;justify-content:center;gap:.75rem;padding:.5rem .75rem;background:#0f5132;color:#fff;font:600 12px/1.4 "Plus Jakarta Sans",sans-serif;text-align:center;}
+      .preview-banner a{color:#f7efd8;text-decoration:underline;}
+      .preview-banner__close{position:absolute;right:.25rem;top:50%;transform:translateY(-50%);height:2.25rem;width:2.25rem;border:0;background:transparent;color:#fff;cursor:pointer;font-size:1.25rem;line-height:1;border-radius:.5rem;}
+      .preview-banner__close:hover{background:rgba(255,255,255,.15);}
+    </style>
+    <div class="preview-banner" id="previewBanner" role="region" aria-label="Banner pratinjau">
+      <span>Ini contoh dengan data palsu — <a href="{{ route('public.template.show', ['template' => $invitation->template->slug]) }}">Buat milik Anda →</a></span>
+      <button type="button" class="preview-banner__close" id="previewBannerClose" aria-label="Tutup banner">&times;</button>
+    </div>
+    <script>
+      document.getElementById('previewBannerClose').addEventListener('click', function () {
+        document.getElementById('previewBanner').remove();
+      });
+    </script>
+  @endif
+
+  <!-- Latar foto lintas section Salam (1) → Detail Acara (2) -->
+
+  <div class="page-scene" id="pageScene" aria-hidden="true">
+    <div class="page-scene__photo" data-scene-photo="0"></div>
+    <div class="page-scene__photo" data-scene-photo="1"></div>
+  </div>
+
+  <a class="skip-link" href="#salam">Lewati ke isi undangan</a>
+
+  {{-- 1. COVER --}}
+  <section class="cover" id="cover" aria-labelledby="coverName">
+    <div class="cover__bg" aria-hidden="true"></div>
+    {{-- Daun amplop: bergeser ke kiri & kanan saat undangan dibuka --}}
+    <div class="cover__doors" aria-hidden="true">
+      <span class="cover__door cover__door--left"></span>
+      <span class="cover__door cover__door--right"></span>
+    </div>
+    <span class="cover__seal" aria-hidden="true"></span>
+    <img class="cover__hero" src="{{ asset('templates/khitan-classic/assets/img/hero.png') }}" alt="Ornamen hiasan undangan" width="640" height="800" loading="lazy" decoding="async">
+    <span class="cover__flourish cover__flourish--left" aria-hidden="true"></span>
+    <span class="cover__flourish cover__flourish--right" aria-hidden="true"></span>
+    <div class="cover__petals" aria-hidden="true">
+      <span></span><span></span><span></span><span></span><span></span><span></span>
+    </div>
+    <div class="cover__inner">
+      <p class="cover__bismillah">بِسْمِ اللّٰهِ الرَّحْمٰنِ الرَّحِيْمِ</p>
+      <p class="eyebrow" id="coverEyebrow"></p>
+      <h1 class="cover__name" id="coverName"></h1>
+      <p class="cover__meta" id="coverMeta"></p>
+      <p class="cover__date" id="coverDate"></p>
+      <div class="cover__guest" id="coverGuest" hidden>
+        <p class="cover__guest-label" id="coverGuestLabel"></p>
+        <p class="cover__guest-name" id="coverGuestName"></p>
+      </div>
+      <button class="btn btn--gold" id="openBtn" type="button">Buka Undangan</button>
+    </div>
+    <svg class="cover__ornament" viewBox="0 0 240 40" aria-hidden="true" focusable="false">
+      <path d="M0 20h90M150 20h90" stroke="currentColor" stroke-width="1" opacity=".6"/>
+      <path d="M120 4l4.5 11L136 20l-11.5 5L120 36l-4.5-11L104 20l11.5-5z" fill="none" stroke="currentColor" stroke-width="1.2"/>
+      <circle cx="120" cy="20" r="2" fill="currentColor"/>
+    </svg>
+  </section>
+
+  <main>
+    {{-- 2. SALAM, DOA & KEPADA --}}
+    <section class="section section--salam section--motif" id="salam" aria-labelledby="salamTitle">
+      <div class="wrap">
+        <p class="salam" id="salamGreeting"></p>
+        <h2 class="section__title" id="salamTitle"></h2>
+        <div class="salam-card">
+          <header class="guest-card">
+            <p class="eyebrow" id="guestEyebrow"></p>
+            <p class="guest-name" id="guestName"></p>
+            <p class="guest-note" id="guestNote"></p>
+          </header>
+          <figure class="quote">
+            <span class="quote__rule" aria-hidden="true"></span>
+            <blockquote class="quote__body" id="quoteText"></blockquote>
+            <figcaption class="quote__caption" id="quoteCaption"></figcaption>
+          </figure>
+        </div>
+      </div>
+      <span class="salam__fade" aria-hidden="true"></span>
+      <a class="scroll-down-link scroll-down-arrow" href="#acara" data-iconfont="ETmodules" data-icon
+        aria-label="Gulir ke Detail Acara"></a>
+    </section>
+
+    {{-- 3. DETAIL ACARA --}}
+    <section class="section section--polos" id="acara" aria-labelledby="acaraTitle">
+      <div class="wrap">
+        <svg class="section__ornament" viewBox="0 0 240 40" aria-hidden="true" focusable="false">
+          <path d="M0 20h90M150 20h90" stroke="currentColor" stroke-width="1" opacity=".6" />
+          <path d="M120 4l4.5 11L136 20l-11.5 5L120 36l-4.5-11L104 20l11.5-5z" fill="none" stroke="currentColor" stroke-width="1.2" />
+          <circle cx="120" cy="20" r="2" fill="currentColor" />
+        </svg>
+        <h2 class="section__title" id="acaraTitle"></h2>
+        <p class="section__lead" id="acaraLead"></p>
+        <article class="card card--location">
+          <p class="card__label" id="eventDay"></p>
+          <p class="event-time" id="eventTime"></p>
+          <address class="event-address" id="eventAddress"></address>
+          <p class="event-address-detail" id="eventAddressDetail" hidden></p>
+          <div class="event-actions">
+            <a class="btn btn--primary" id="mapsLink" href="#" target="_blank" rel="noopener"></a>
+            <a class="btn btn--ghost" id="icsLink" href="#" download="undangan-khitanan.ics" hidden></a>
+          </div>
+        </article>
+        <article class="card card--agenda">
+          <h3 class="card__title" id="agendaTitle"></h3>
+          <ol class="agenda" id="agendaList"></ol>
+          <p class="agenda__dresscode" id="agendaDresscode" hidden></p>
+          <p class="agenda__note" id="agendaNote"></p>
+        </article>
+      </div>
+      <a class="scroll-down-link scroll-down-arrow" href="#countdown" data-iconfont="ETmodules" data-icon
+        aria-label="Gulir ke Hitung Mundur"></a>
+    </section>
+
+    {{-- 4. COUNTDOWN --}}
+    <section class="section section--countdown" id="countdown" aria-labelledby="countdownTitle" hidden>
+      <div class="countdown-scene" aria-hidden="true"></div>
+      <div class="wrap">
+        <h2 class="section__title" id="countdownTitle"></h2>
+        <p class="section__lead" id="countdownLead"></p>
+        <div class="countdown" id="countdownGrid">
+          <div class="count-box"><span class="count-box__num" data-unit="days">00</span><span class="count-box__label">Hari</span></div>
+          <div class="count-box"><span class="count-box__num" data-unit="hours">00</span><span class="count-box__label">Jam</span></div>
+          <div class="count-box"><span class="count-box__num" data-unit="minutes">00</span><span class="count-box__label">Menit</span></div>
+          <div class="count-box"><span class="count-box__num" data-unit="seconds">00</span><span class="count-box__label">Detik</span></div>
+        </div>
+        <p class="countdown__done" id="countdownDone" role="status" hidden></p>
+      </div>
+      <a class="scroll-down-link scroll-down-arrow" href="#galeri" data-iconfont="ETmodules" data-icon
+        aria-label="Gulir ke Galeri Foto"></a>
+    </section>
+
+    {{-- 4b. GALERI FOTO --}}
+    <section class="section section--polos" id="galeri" aria-labelledby="galeriTitle" hidden>
+      <div class="wrap">
+        <h2 class="section__title" id="galeriTitle"></h2>
+        <p class="section__lead" id="galeriLead"></p>
+        <div class="gallery gallery--slider" id="galleryGrid" role="region" aria-roledescription="carousel" aria-label="Galeri foto">
+          <div class="gallery__viewport" id="galleryViewport">
+            <div class="gallery__track" id="galleryTrack"></div>
+          </div>
+          <div class="gallery__thumbs" id="galleryThumbs" role="group" aria-label="Pilih foto lewat thumbnail"></div>
+          <div class="gallery__bar">
+            <p class="gallery__counter" id="galleryCounter" aria-hidden="true"></p>
+            <button class="gallery__toggle" id="galleryToggle" type="button" aria-label="Jeda slideshow" aria-pressed="true">❚❚</button>
+          </div>
+          <p class="visually-hidden" id="galleryStatus" role="status" aria-live="polite"></p>
+        </div>
+      </div>
+      <a class="scroll-down-link scroll-down-arrow" href="#amplop" data-iconfont="ETmodules" data-icon
+        aria-label="Gulir ke Amplop Digital"></a>
+    </section>
+
+    {{-- 4c–5. AMPLOP DIGITAL & PENUTUP — satu panggung pin: maskot mulai tampil
+         di Amplop Digital lalu menetap di posisi layar yang sama sampai
+         Penutup. `.maskot-pin__stage` sticky (tinggi 0, tidak menggeser alur);
+         kedua section memesan band atas yang sama agar judul tak tertutup. --}}
+    <div class="maskot-pin">
+      <div class="maskot-pin__stage">
+        <img class="maskot" src="{{ asset('templates/khitan-classic/assets/img/maskot.png') }}" alt="Ilustrasi anak berbahagia" width="360" height="380"
+          loading="lazy" decoding="async">
+      </div>
+
+      {{-- 4c. AMPLOP DIGITAL --}}
+      <section class="section section--motif" id="amplop" aria-labelledby="amplopTitle" hidden>
+        <div class="wrap">
+          <h2 class="section__title" id="amplopTitle"></h2>
+          <p class="section__lead" id="amplopLead"></p>
+          <div class="card card--amplop">
+            <p class="amplop__bank" id="amplopBank"></p>
+            <p class="amplop__account" id="amplopAccount"></p>
+            <p class="amplop__holder" id="amplopHolder"></p>
+            <button class="btn btn--gold" id="copyAccount" type="button">Salin nomor</button>
+          </div>
+        </div>
+        <a class="scroll-down-link scroll-down-arrow" href="#penutup" data-iconfont="ETmodules" data-icon
+          aria-label="Gulir ke Penutup"></a>
+      </section>
+
+      {{-- 5. PENUTUP + AKSI + KREDIT --}}
+      <section class="section section--closing section--bgphoto" id="penutup" aria-labelledby="closingTitle">
+        <div class="wrap">
+          <h2 class="section__title" id="closingTitle"></h2>
+          <p class="closing__text" id="closingText"></p>
+          <p class="closing__host" id="closingHost"></p>
+          <p class="closing__family" id="closingFamily"></p>
+          <footer class="closing__actions" id="footer">
+            <a class="btn btn--primary" id="rsvpBtn" href="#" target="_blank" rel="noopener" hidden></a>
+            <button class="btn btn--ghost" id="shareBtn" type="button" hidden>Bagikan Undangan</button>
+          </footer>
+          <p class="site-credit">© Muhamad Habib - HNET Solution 2026</p>
+        </div>
+        <a class="scroll-down-link scroll-down-arrow scroll-down-link--up" href="#cover" data-iconfont="ETmodules"
+          data-icon aria-label="Kembali ke awal undangan"></a>
+      </section>
+    </div>
+  </main>
+
+  {{-- 5b. MUSIK --}}
+  <audio id="bgm" loop preload="none" playsinline></audio>
+  <button class="music-btn" id="musicBtn" type="button" aria-pressed="false" aria-label="Putar musik" hidden>
+    <span class="music-btn__icon" id="musicIcon" aria-hidden="true">♪</span>
+  </button>
+
+  {{-- LIGHTBOX GALERI --}}
+  <dialog class="lightbox" id="lightbox" aria-label="Pratinjau foto">
+    <figure class="lightbox__figure">
+      <img id="lightboxImg" src="" alt="" width="1200" height="1200" loading="lazy" decoding="async">
+      <figcaption class="lightbox__caption" id="lightboxCaption"></figcaption>
+    </figure>
+    <button class="lightbox__btn lightbox__btn--prev" id="lightboxPrev" type="button" aria-label="Foto sebelumnya">‹</button>
+    <button class="lightbox__btn lightbox__btn--next" id="lightboxNext" type="button" aria-label="Foto berikutnya">›</button>
+    <button class="lightbox__close" id="lightboxClose" type="button" aria-label="Tutup pratinjau">×</button>
+  </dialog>
+
+  {{-- 5c. CHROME: PROGRES, NAVIGASI BAGIAN, GULIR OTOMATIS --}}
+  <div class="scroll-progress" id="scrollProgress" aria-hidden="true">
+    <span class="scroll-progress__bar" id="scrollProgressBar"></span>
+  </div>
+  <nav class="section-dots" id="sectionDots" aria-label="Navigasi bagian undangan"></nav>
+  <button class="autoscroll-btn" id="autoScrollBtn" type="button" aria-pressed="false" aria-label="Mulai gulir otomatis" hidden>
+    <span class="autoscroll-btn__icon" id="autoScrollIcon" aria-hidden="true">▶</span>
+  </button>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <noscript><p class="noscript">Undangan ini membutuhkan JavaScript untuk menampilkan isinya.</p></noscript>
+
+  {{-- Titik injeksi tunggal: data mengalir dari database lewat window.INVITATION.
+       @json aman XSS (meng-escape </script>) — docs/06 §3. --}}
+  <script>window.INVITATION = @json($config);</script>
+  <script src="{{ asset('templates/khitan-classic/js/app.js') }}?v=3" defer></script>
+</body>
+</html>

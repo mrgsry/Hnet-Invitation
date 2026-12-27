@@ -1,0 +1,21 @@
+@import 'tailwindcss';
+
+@plugin '@tailwindcss/forms';
+
+/*
+|--------------------------------------------------------------------------
+| Token Design System (docs/11-DESIGN-SYSTEM.md)
+|--------------------------------------------------------------------------
+*/
+@theme {
+    --color-brand: #0f5132;
+    --color-brand-dark: #0b3d26;
+    --color-brand-soft: #eaf3ee;
+    --color-gold: #c9a227;
+    --color-gold-soft: #f7efd8;
+    --color-accent-ink: #8a6d14;
+    --color-paper: #fdfbf6;
+    --color-ink: #1c2b23;
+    --color-border: #e7e2d6;
+}
+

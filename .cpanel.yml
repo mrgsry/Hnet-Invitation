@@ -1,7 +1,39 @@
+# Deploy via Git(TM) Version Control cPanel (Hnet-Invitation).
+#
+# Alur:
+#   1. Tambahkan repo ini di cPanel > Git(TM) Version Control, clone ke
+#      /home/HNETCP/repositories/Hnet-Invitation (di luar public_html).
+#   2. Klik "Deploy" - task di bawah menyalin source + aset ke
+#      /home/HNETCP/khitan-invitation.
+#   3. Docroot /home/HNETCP/public_html memakai stub index.php + .htaccess
+#      dari kit laravel-cpanel-kit (upload manual sekali di awal).
+#   4. Setelah deploy: buka __setup.php (clear cache / migrate) via browser.
+#
+# Catatan:
+# - Ganti HNETCP dengan username cPanel yang sebenarnya.
+# - vendor/ TIDAK ikut di-commit. Rilis pertama: upload zip dari
+#   Package-LaravelApp.ps1 (menyertakan vendor). Guard `|| true` menjaga
+#   deploy tetap jalan meski vendor belum ada.
+# - public/build hasil `npm run build` ikut di-commit (kecil, ~0,2 MB)
+#   agar rilis via Git cukup tanpa upload zip ulang.
+
 ---
 deployment:
   tasks:
-    - export DEPLOYPATH=/home/sipusaka/public_html/invitation.hnetdev.web.id/
-    - /bin/mkdir -p $DEPLOYPATH
-    - /bin/cp -rf * $DEPLOYPATH
-    - if [ -f ./.htaccess ]; then /bin/cp -f ./.htaccess $DEPLOYPATH; fi
+    - export DEPLOYPATH=/home/HNETCP/khitan-invitation/
+    - /bin/cp -R app $DEPLOYPATH
+    - /bin/cp -R bootstrap $DEPLOYPATH
+    - /bin/cp -R config $DEPLOYPATH
+    - /bin/cp -R database $DEPLOYPATH
+    - /bin/cp -R resources $DEPLOYPATH
+    - /bin/cp -R routes $DEPLOYPATH
+    - /bin/cp -R artisan $DEPLOYPATH
+    - /bin/cp -R composer.json $DEPLOYPATH
+    - /bin/cp -R composer.lock $DEPLOYPATH
+    - test -d vendor && /bin/cp -R vendor $DEPLOYPATH || true
+    - /bin/cp -R public/index.php $DEPLOYPATH/public/
+    - /bin/cp -R public/.htaccess $DEPLOYPATH/public/
+    - /bin/cp -R public/templates $DEPLOYPATH/public/
+    - test -d public/build && /bin/cp -R public/build $DEPLOYPATH/public/ || true
+    - /bin/cp -R public/favicon.ico $DEPLOYPATH/public/
+    - /bin/cp -R public/robots.txt $DEPLOYPATH/public/
