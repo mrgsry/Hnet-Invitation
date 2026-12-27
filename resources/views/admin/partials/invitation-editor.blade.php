@@ -5,7 +5,7 @@
     $oldAgenda = old('agenda', []);
 @endphp
 
-<form method="POST" action="{{ $action }}" class="space-y-6" aria-label="Editor data undangan">
+<form method="POST" action="{{ $action }}" id="invitation-data-form" class="space-y-6" aria-label="Editor data undangan">
     @csrf
 
     @forelse ($groups as $group)

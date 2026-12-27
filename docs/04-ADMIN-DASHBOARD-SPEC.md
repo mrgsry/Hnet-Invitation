@@ -78,7 +78,7 @@ Untuk order `setup_mode=assisted` yang sudah `paid`. Menu sidebar baru "Pengerja
 
 **Show (halaman kerja)** — layout 2 kolom:
 - **Kiri — brief customer**: jawaban formulir terstruktur (`order_briefs.answers`), preferensi copywriting (`style_notes`), catatan foto, tombol "Hubungi via WA" (`wa.me` ke customer).
-- **Kanan — editor undangan**: komponen editor yang sama milik customer (grup dari `settings_schema`, galeri, musik) — admin menyetel `invitations.data` langsung; penyimpanan per grup & validasi identik dengan editor customer.
+- **Kanan — editor undangan**: komponen editor yang sama milik customer (grup dari `settings_schema`, galeri, musik) — admin menyetel `invitations.data` langsung; penyimpanan per grup & validasi identik dengan editor customer. Halaman `/admin/undangan/{id}/edit` + canvas pratinjau langsung sama dengan editor customer (autosave debounced → pratinjau `admin.invitations.preview` role:admin, isPreview/noindex).
 
 **Alur status (`orders.work_status`):**
 1. Verifikasi order (§5) → undangan aktif-diedit; admin klik **"Mulai Kerjakan"** → `in_progress` (brief terkunci dari edit customer).

@@ -41,6 +41,12 @@ Tab mengikuti `settings_schema.groups` (khitan-classic): **Anak & Orang Tua · D
 - Panel kanan (desktop): status, progres, tombol **Pratinjau** (buka tab baru), checklist publish.
 - Autodraft ringan: perubahan tab tersimpan di localStorage saja (tidak ke server) untuk cegah hilang saat refresh.
 
+**Pratinjau langsung (canvas live editor):**
+- Panel kanan editor menampilkan canvas `<iframe>` pratinjau (`customer.invitation.preview`, same-origin → lolos XFO `SAMEORIGIN`) dengan toggle lebar **HP (390px) ↔ Desktop**; layar < xl pratinjau dibuka sebagai drawer via tombol mengambang.
+- Saat mengetik: debounce 800 ms → **autosave** lewat endpoint simpan yang sama (PUT, CSRF, validasi server) → iframe dimuat ulang + shimmer → hasil ketikan langsung terlihat. Sumber kebenaran tetap renderer server; `app.js` tema tidak disentuh (docs/06 §3) sehingga tema baru otomatis mendapat live editor.
+- Pill status: "Mengetik… → Menyimpan… → Tersimpan HH.MM"; validasi gagal (422) → pill merah dengan pesan error pertama, preview tidak diperbarui. Tombol **Simpan** manual tetap ada; tombol segarkan memuat ulang pratinjau.
+- Autosave admin identik di editor `admin.invitations.edit` + route pratinjau baru `admin.invitations.preview` (role:admin, isPreview).
+
 **Galeri & Latar:**
 - Upload multi-seleksi (maks 20 foto total, 2 MB/foto, jpg/png/webp) → grid thumbnail.
 - Urutkan: tombol geser kiri/kanan (aman tanpa drag lib).

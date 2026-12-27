@@ -28,6 +28,19 @@ class InvitationDataController extends Controller
         ]);
     }
 
+    /**
+     * Pratinjau undangan untuk canvas live editor — render isPreview:
+     * noindex, tanpa meta OG, view tidak dihitung (docs/06 §6).
+     */
+    public function preview(Invitation $invitation): View
+    {
+        if ($invitation->template === null) {
+            abort(404);
+        }
+
+        return app(\App\Services\InvitationRenderer::class)->render($invitation->load('template'), null, true);
+    }
+
     public function update(InvitationDataRequest $request, Invitation $invitation): RedirectResponse
     {
         $template = $invitation->template;

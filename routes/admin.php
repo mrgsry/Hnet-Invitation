@@ -42,6 +42,7 @@ Route::middleware(['auth', 'verified', 'role:admin'])->prefix('admin')->name('ad
     Route::get('undangan', [InvitationController::class, 'index'])->name('invitations.index');
     Route::get('undangan/{invitation}/edit', [InvitationDataController::class, 'edit'])->name('invitations.edit');
     Route::put('undangan/{invitation}/data', [InvitationDataController::class, 'update'])->name('invitations.update');
+    Route::get('undangan/{invitation}/pratinjau', [InvitationDataController::class, 'preview'])->name('invitations.preview');
     Route::get('undangan/{invitation}', [InvitationController::class, 'show'])->name('invitations.show');
     Route::post('undangan/{invitation}/publish', [InvitationController::class, 'forcePublish'])->name('invitations.force-publish');
     Route::post('undangan/{invitation}/unpublish', [InvitationController::class, 'unpublish'])->name('invitations.unpublish');
