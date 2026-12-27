@@ -7,6 +7,7 @@ use App\Models\Invitation;
 use App\Models\Order;
 use App\Services\BroadcastMessageService;
 use App\Services\InvitationCompleteness;
+use App\Services\SettingService;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -60,7 +61,14 @@ class InvitationController extends Controller
             abort(404);
         }
 
-        return app(\App\Services\InvitationRenderer::class)->render($invitation, null, true);
+        $view = app(\App\Services\InvitationRenderer::class)->render($invitation, null, true);
+
+        // Pratinjau tidak boleh di-cache HTTP: perubahan galeri/latar/musik
+        // harus tampil begitu editor dibuka kembali (iframe src tanpa cache-buster).
+        return response($view->render(), 200, [
+            'Cache-Control' => 'no-store, must-revalidate',
+            'Pragma' => 'no-cache',
+        ]);
     }
 
     /**
@@ -70,23 +78,38 @@ class InvitationController extends Controller
     {
         $this->authorizeOwner($request, $invitation);
 
-        $invitation->load(['template']);
+        $invitation->load(['template', 'order']);
 
         return view('customer.invitations.publish', [
             'invitation' => $invitation,
             'checklist' => $this->completeness->checklist($invitation),
             'percent' => $this->completeness->percent($invitation),
             'isComplete' => $this->completeness->isComplete($invitation),
+            'bank' => [
+                'name' => SettingService::get('payment.bank_name', '—'),
+                'account' => SettingService::get('payment.account', '—'),
+                'holder' => SettingService::get('payment.holder', '—'),
+                'instruction' => SettingService::get('payment.instruction', ''),
+            ],
         ]);
     }
 
     /**
-     * Publish: validasi ulang server → published + published_at + expires_at
-     * (tanggal acara +30 hari, minimal H+7 bila tanggal lewat — docs/07 §4).
+     * Publish: pembayaran harus tuntas (docs/07 §4) + validasi ulang server
+     * → published + published_at + expires_at (tanggal acara +30 hari,
+     * minimal H+7 bila tanggal lewat — docs/07 §4).
      */
     public function publish(Request $request, Invitation $invitation): RedirectResponse
     {
         $this->authorizeOwner($request, $invitation);
+
+        $order = $invitation->order;
+
+        if ($order !== null && ! $order->isPaymentSettled()) {
+            return redirect()
+                ->route('customer.invitation.publish.show', $invitation)
+                ->withErrors('Pembayaran belum selesai — selesaikan transfer dan tunggu verifikasi admin sebelum mempublikasikan.');
+        }
 
         if (! $this->completeness->isComplete($invitation)) {
             return redirect()

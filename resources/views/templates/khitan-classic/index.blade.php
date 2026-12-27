@@ -259,6 +259,6 @@
   {{-- Titik injeksi tunggal: data mengalir dari database lewat window.INVITATION.
        @json aman XSS (meng-escape </script>) — docs/06 §3. --}}
   <script>window.INVITATION = @json($config);</script>
-  <script src="{{ asset('templates/khitan-classic/js/app.js') }}?v=3" defer></script>
+  <script src="{{ asset('templates/khitan-classic/js/app.js') }}?v=4" defer></script>
 </body>
 </html>

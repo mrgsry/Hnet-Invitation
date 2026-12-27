@@ -40,6 +40,9 @@ Middleware `EnsureRole` melempar 403 bila role salah; customer yang mencoba `/ad
 | GET | `/app/order` | `customer.order.index` | `Customer\OrderController@index` | Riwayat order + status + instruksi bayar |
 | GET | `/app/order/{order}` | `customer.order.show` | `Customer\OrderController@show` | Detail order: nominal unik, rekening, upload bukti |
 | POST | `/app/order/{order}/bukti` | `customer.order.proof` | `Customer\OrderController@uploadProof` | Upload bukti transfer (FormRequest MIME) |
+| GET | `/app/order/{order}/chat/fetch` | `customer.chat.fetch` | `Customer\ChatController@fetch` | Polling JSON pesan chat (`?after=id`), tandai terbaca |
+| POST | `/app/order/{order}/chat` | `customer.chat.store` | `Customer\ChatController@store` | Kirim pesan (maks 1000, throttle 20/menit) |
+| POST | `/app/order/{order}/chat/admin` | `customer.chat.handoff` | `Customer\ChatController@handoff` | Minta sambungan admin → fase `live` |
 | GET | `/app/undangan/{invitation}` | `customer.invitation.show` | `Customer\InvitationController@show` | Ringkasan undangan + aksi cepat |
 
 ### Editor Undangan (bagian inti area customer)
@@ -98,6 +101,10 @@ Middleware `EnsureRole` melempar 403 bila role salah; customer yang mencoba `/ad
 | GET | `/admin/customer` | `admin.customers.index` | `Admin\CustomerController@index` | Daftar customer + jumlah undangan |
 | POST | `/admin/customer/{user}/toggle` | `admin.customers.toggle` | `Admin\CustomerController@toggle` | Blokir/buka blokir |
 | GET/POST | `/admin/pengaturan` | `admin.settings.*` | `Admin\SettingController` | Grup: General, Kontak, Pembayaran |
+| GET | `/admin/chat` | `admin.chat.index` | `Admin\ChatController@index` | Antrean chat per pesanan + badge belum dibaca |
+| GET | `/admin/chat/{conversation}` | `admin.chat.show` | `Admin\ChatController@show` | Percakapan + konteks pesanan; tandai terbaca |
+| GET | `/admin/chat/{conversation}/fetch` | `admin.chat.fetch` | `Admin\ChatController@fetch` | Polling JSON pesan baru (`?after=id`) |
+| POST | `/admin/chat/{conversation}` | `admin.chat.store` | `Admin\ChatController@store` | Balas customer → fase `live` |
 
 ## 5. Scheduler (routes/console.php → `Schedule`)
 
@@ -115,4 +122,5 @@ Middleware `EnsureRole` melempar 403 bila role salah; customer yang mencoba `/ad
 | `customer.broadcast.links` | 30/menit per user |
 | `customer.gallery.store`, `customer.audio.store` | 20/menit per user |
 | `customer.guest.import` | 10/menit per user |
+| `customer.chat.store`, `customer.chat.handoff`, `admin.chat.store` | 20/menit per user |
 

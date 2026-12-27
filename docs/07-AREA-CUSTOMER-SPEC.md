@@ -27,6 +27,14 @@
 **Trial:** `is_free_trial` → tanpa pembayaran, undangan langsung bisa diedit (masih tetap harus publish manual).
 Customer TIDAK bisa order template sama dua kali aktif bersamaan (pesan: selesaikan/kadaluarsakan yang lama).
 
+## 2b. Live Chat Pesanan (widget di halaman order)
+
+- Widget mengambang di `/app/order/{id}`: FAB kanan-bawah → panel chat; panel **tinggi tetap ±448px** (memanjang ke bawah meski belum ada pesan) dengan **header & form input menempel** (`flex-none`) di atas/bawah — hanya area pesan yang menggulir; berisi strip **"Kamu menanyakan tentang pesanan ini"** + kartu konteks pesanan (thumbnail template, nominal, badge status — bisa disembunyikan via ×); riwayat pesan di-render server (bubble: customer kanan, asisten abu kiri, admin hijau berlabel).
+- Fase **bot**: auto-responder template (`ChatBotResponder`, murni PHP tanpa layanan eksternal) menjawab berdasar keyword + konteks pesanan — harga/bayar (nominal unik + batas transfer), status/progres, revisi (menyesuaikan mode layanan), batal; maksimal **3 giliran** (`chat_conversations.bot_exchanges`), setelah itu tampil tombol **"Chat langsung dengan Admin"**.
+- Fase **live** (handoff): `chat_conversations.status=live`, bot berhenti membalas; percakapan masuk ke antrean `/admin/chat` (badge sidebar admin = pesan customer fase live yang belum dibaca).
+- Polling JSON **5 detik hanya saat panel terbuka** (`customer.chat.fetch?after=ID`) — vanilla JS + CSRF meta, tanpa WebSocket (target XAMPP/shared hosting); upgrade path: SSE/Reverb.
+- Kirim pesan `customer.chat.store` (maks 1000 karakter, throttle 20/menit), handoff `customer.chat.handoff`; **Enter mengirim, Alt/Shift+Enter menyisipkan baris baru** (textarea memanjang otomatis maks 96px); akses ketat pemilik order (404 untuk customer lain, 401 untuk tamu).
+
 ## 3. Editor Undangan (`/app/undangan/{id}/edit`) — jantung produk
 
 Tab mengikuti `settings_schema.groups` (khitan-classic): **Anak & Orang Tua · Detail Acara · Doa · Fitur · Amplop · RSVP & Penutup** (+ tab khusus: **Galeri & Latar**, **Musik** dari `extras`).
@@ -45,6 +53,7 @@ Tab mengikuti `settings_schema.groups` (khitan-classic): **Anak & Orang Tua · D
 - Panel kanan editor menampilkan canvas `<iframe>` pratinjau (`customer.invitation.preview`, same-origin → lolos XFO `SAMEORIGIN`) dengan toggle lebar **HP (390px) ↔ Desktop**; layar < xl pratinjau dibuka sebagai drawer via tombol mengambang.
 - Saat mengetik: debounce 800 ms → **autosave** lewat endpoint simpan yang sama (PUT, CSRF, validasi server) → iframe dimuat ulang + shimmer → hasil ketikan langsung terlihat. Sumber kebenaran tetap renderer server; `app.js` tema tidak disentuh (docs/06 §3) sehingga tema baru otomatis mendapat live editor.
 - Pill status: "Mengetik… → Menyimpan… → Tersimpan HH.MM"; validasi gagal (422) → pill merah dengan pesan error pertama, preview tidak diperbarui. Tombol **Simpan** manual tetap ada; tombol segarkan memuat ulang pratinjau.
+- Respons pratinjau selalu `Cache-Control: no-store` — perubahan galeri/latar/musik yang diupload di halaman lain langsung tampil begitu editor dibuka kembali (iframe src awal tanpa cache-buster; reload autosave memakai `?t=`).
 - Autosave admin identik di editor `admin.invitations.edit` + route pratinjau baru `admin.invitations.preview` (role:admin, isPreview).
 
 **Galeri & Latar:**
@@ -89,6 +98,7 @@ Unpublish tersedia (kembali `draft`).
 ## 6. Pratinjau Draft
 
 - Tombol di editor membuka `/app/undangan/{id}/pratinjau` (auth + policy owner/admin), full-screen, `noindex`.
+- Respons pratinjau memakai `Cache-Control: no-store` (customer & admin) — render lama tidak pernah di-cache browser.
 - Opsi **"Salin tautan keluarga"**: signed URL berlaku 7 hari (`URL::temporarySignedRoute`) untuk minta pendapat keluarga sebelum publish.
 
 ## 7. Edge Case Area Customer

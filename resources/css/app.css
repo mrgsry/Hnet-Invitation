@@ -19,3 +19,30 @@
     --color-border: #e7e2d6;
 }
 
+/*
+| Tailwind v4 preflight me-reset margin semua elemen (termasuk <dialog>)
+| sehingga dialog modal kehilangan penempatan tengah bawaan browser.
+| Pulihkan center untuk dialog terbuka; pengecualian bottom sheet
+| (nav mobile admin) menimpanya dengan utilitas m-0 pada elemennya.
+*/
+dialog[open] {
+    margin: auto;
+}
+
+/*
+| Umpan balik klik: tombol (dan tautan bergaya tombol) sedikit "tertekan"
+| saat diklik supaya tidak terasa polos. Tautan teks biasa tidak ikut.
+*/
+button:active,
+a:where([class*='bg-brand'], [class*='bg-emerald'], [class*='bg-red-'], [class*='bg-amber'], [class*='border-border']):active {
+    transform: scale(.97);
+    filter: brightness(.93);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    button:active,
+    a:where([class*='bg-brand'], [class*='bg-emerald'], [class*='bg-red-'], [class*='bg-amber'], [class*='border-border']):active {
+        transform: none;
+    }
+}
+

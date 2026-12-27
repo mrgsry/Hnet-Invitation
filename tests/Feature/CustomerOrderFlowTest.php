@@ -228,6 +228,84 @@ class CustomerOrderFlowTest extends TestCase
         $this->assertNull($order->unique_amount);
         $this->assertNull($order->expires_at);
         $this->assertNull($order->paid_at);
+
+        // Trial tanpa tagihan (amount 0) tetap bisa dipublikasikan.
+        // Data diisi langsung via model: schema template trial kosong sehingga
+        // endpoint editor menolak field form — yang diuji di sini gate pembayaran.
+        $invitation = $order->invitation;
+        $invitation->forceFill([
+            'child_name' => 'Addar Quthni Poldi',
+            'event_date' => '2027-01-02 08:00:00',
+            'address' => 'Kediaman keluarga, Jl. Merdeka No. 1',
+            'host_name' => 'Keluarga Nurhadi & Nina Gustiana',
+            'wa_number' => '6282213943355',
+            'features' => ['rsvp' => true, 'gallery' => false],
+            'data' => ['event' => ['mapsUrl' => 'https://maps.app.goo.gl/xyz']],
+        ])->save();
+
+        $this->actingCustomer()
+            ->post(route('customer.invitation.publish', $invitation))
+            ->assertRedirect(route('customer.invitation.publish.show', $invitation));
+
+        $this->assertSame('published', $invitation->refresh()->status);
+    }
+
+    public function test_publish_ditolak_dan_popup_pembayaran_muncul_bila_belum_dibayar(): void
+    {
+        Storage::fake('public');
+
+        $order = Order::create([
+            'order_code' => 'INV-TEST-0002',
+            'user_id' => $this->customer->id,
+            'template_id' => $this->template->id,
+            'setup_mode' => 'self_service',
+            'status' => 'pending',
+            'amount' => 99000,
+            'unique_amount' => 99317,
+            'expires_at' => now()->addDay(),
+        ]);
+
+        $invitation = Invitation::create([
+            'user_id' => $this->customer->id,
+            'template_id' => $this->template->id,
+            'order_id' => $order->id,
+            'title' => 'Undangan Addar',
+            'slug' => 'undangan-addar-uji02',
+            'status' => 'draft',
+        ]);
+
+        $this->fillCompleteData($invitation);
+
+        // Data lengkap: halaman publish menampilkan popup pembayaran + nominal unik.
+        $this->actingCustomer()
+            ->get(route('customer.invitation.publish.show', $invitation))
+            ->assertOk()
+            ->assertSee('Selesaikan Pembayaran')
+            ->assertSee('99.317');
+
+        // Klik publikasi (POST) ditolak server meski checklist lengkap.
+        $this->actingCustomer()
+            ->post(route('customer.invitation.publish', $invitation))
+            ->assertRedirect(route('customer.invitation.publish.show', $invitation))
+            ->assertSessionHasErrors();
+
+        $this->assertSame('draft', $invitation->refresh()->status);
+
+        // Sudah unggah bukti (menunggu verifikasi) → tetap ditolak.
+        $this->actingCustomer()
+            ->post(route('customer.order.proof', $order), [
+                'proof' => UploadedFile::fake()->create('bukti.jpg', 100, 'image/jpeg'),
+            ])
+            ->assertRedirect();
+
+        $this->assertSame('waiting_verification', $order->refresh()->status);
+
+        $this->actingCustomer()
+            ->post(route('customer.invitation.publish', $invitation))
+            ->assertRedirect(route('customer.invitation.publish.show', $invitation))
+            ->assertSessionHasErrors();
+
+        $this->assertSame('draft', $invitation->refresh()->status);
     }
 
     public function test_customer_lain_ditolak_404(): void
@@ -270,5 +348,25 @@ class CustomerOrderFlowTest extends TestCase
         ]);
 
         return [$order->refresh(), $invitation];
+    }
+
+    /**
+     * Isi seluruh butir checklist kelengkapan lewat endpoint editor customer.
+     */
+    private function fillCompleteData(Invitation $invitation): void
+    {
+        $this->actingCustomer()
+            ->put(route('customer.invitation.update', $invitation), [
+                'fields' => [
+                    'child.name' => 'Addar Quthni Poldi',
+                    'event.dateISO' => '2027-01-02T08:00',
+                    'event.address' => 'Kediaman keluarga, Jl. Merdeka No. 1',
+                    'event.mapsUrl' => 'https://maps.app.goo.gl/xyz',
+                    'rsvp.waNumber' => '082213943355',
+                    'sender.host' => 'Keluarga Nurhadi & Nina Gustiana',
+                ],
+                'features' => ['gallery' => '0', 'rsvp' => '1'],
+            ])
+            ->assertRedirect();
     }
 }

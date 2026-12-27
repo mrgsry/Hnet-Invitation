@@ -5,12 +5,15 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\RejectOrderRequest;
 use App\Models\Order;
+use App\Services\ChatService;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 
 class OrderController extends Controller
 {
+    public function __construct(private ChatService $chats) {}
+
     /**
      * Tab order (docs/04 §5) — pemetaan enum skema aktual:
      * waiting_verification (default) | dibayar (active/review) | cancelled | expired | pending.
@@ -65,6 +68,7 @@ class OrderController extends Controller
 
         return view('admin.orders.show', [
             'order' => $order,
+            'chatConversation' => $this->chats->ensureFor($order),
             'bank' => [
                 'name' => \App\Services\SettingService::get('payment.bank_name', '—'),
                 'account' => \App\Services\SettingService::get('payment.account', '—'),

@@ -9,6 +9,7 @@ use App\Services\InvitationDataWriter;
 use App\Services\InvitationSchema;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Response;
 
 /**
  * Admin menyetel data undangan langsung (jalur "dibantu admin") — struktur
@@ -32,13 +33,20 @@ class InvitationDataController extends Controller
      * Pratinjau undangan untuk canvas live editor — render isPreview:
      * noindex, tanpa meta OG, view tidak dihitung (docs/06 §6).
      */
-    public function preview(Invitation $invitation): View
+    public function preview(Invitation $invitation): Response
     {
         if ($invitation->template === null) {
             abort(404);
         }
 
-        return app(\App\Services\InvitationRenderer::class)->render($invitation->load('template'), null, true);
+        $view = app(\App\Services\InvitationRenderer::class)->render($invitation->load('template'), null, true);
+
+        // Pratinjau tidak boleh di-cache HTTP: perubahan galeri/latar/musik
+        // harus tampil begitu editor dibuka kembali (iframe src tanpa cache-buster).
+        return response($view->render(), 200, [
+            'Cache-Control' => 'no-store, must-revalidate',
+            'Pragma' => 'no-cache',
+        ]);
     }
 
     public function update(InvitationDataRequest $request, Invitation $invitation): RedirectResponse

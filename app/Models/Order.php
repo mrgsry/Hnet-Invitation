@@ -55,6 +55,15 @@ class Order extends Model
     }
 
     /**
+     * Pembayaran tuntas: sudah diverifikasi admin, atau tanpa tagihan
+     * (trial gratis) — dipakai gate publikasi (docs/07 §4).
+     */
+    public function isPaymentSettled(): bool
+    {
+        return $this->isPaid() || (float) $this->amount === 0.0;
+    }
+
+    /**
      * Label badge work_status untuk antrean pengerjaan.
      */
     public function workStatusBadge(): string

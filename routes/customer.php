@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Customer\BroadcastController;
+use App\Http\Controllers\Customer\ChatController;
 use App\Http\Controllers\Customer\DashboardController;
 use App\Http\Controllers\Customer\GalleryController;
 use App\Http\Controllers\Customer\GuestController;
@@ -37,6 +38,15 @@ Route::middleware(['auth', 'verified', 'role:customer'])
             ->middleware('throttle:gallery-upload')
             ->name('order.proof');
         Route::patch('order/{order}/mode', [OrderController::class, 'updateMode'])->name('order.mode');
+
+        // ===== Live chat per pesanan (docs/07 §2b) =====
+        Route::get('order/{order}/chat/fetch', [ChatController::class, 'fetch'])->name('chat.fetch');
+        Route::post('order/{order}/chat', [ChatController::class, 'store'])
+            ->middleware('throttle:chat-send')
+            ->name('chat.store');
+        Route::post('order/{order}/chat/admin', [ChatController::class, 'handoff'])
+            ->middleware('throttle:chat-send')
+            ->name('chat.handoff');
 
         // ===== Brief (jalur dibantu tim) =====
         Route::get('order/{order}/brief', [OrderBriefController::class, 'show'])->name('order.brief.show');

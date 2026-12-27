@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Customer\OrderStoreRequest;
 use App\Models\Order;
 use App\Models\Template;
+use App\Services\ChatService;
 use App\Services\OrderService;
 use App\Services\SettingService;
 use Illuminate\Contracts\View\View;
@@ -19,7 +20,7 @@ use Illuminate\Support\Facades\Storage;
  */
 class OrderController extends Controller
 {
-    public function __construct(private OrderService $orders) {}
+    public function __construct(private OrderService $orders, private ChatService $chats) {}
 
     public function create(Template $template): View
     {
@@ -86,7 +87,7 @@ class OrderController extends Controller
 
         $order->load(['template', 'invitation', 'verifier']);
 
-        return view('customer.orders.show', [
+        return view('customer.orders.show', array_merge([
             'order' => $order,
             'bank' => [
                 'name' => SettingService::get('payment.bank_name', '—'),
@@ -94,7 +95,7 @@ class OrderController extends Controller
                 'holder' => SettingService::get('payment.holder', '—'),
                 'instruction' => SettingService::get('payment.instruction', ''),
             ],
-        ]);
+        ], $this->chats->contextFor($order)));
     }
 
     /**

@@ -130,11 +130,22 @@ class InvitationRenderTest extends TestCase
 
         $config = app(InvitationRenderer::class)->buildConfig($this->invitation->fresh());
 
-        $this->assertSame('', $config['gallery']['folder']);
+        $this->assertStringContainsString(
+            '/templates/khitan-classic/assets/img/gallery/',
+            $config['gallery']['folder']
+        );
         $this->assertStringContainsString(
             '/storage/invitations/'.$this->invitation->id.'/gallery/foto-a.jpg',
             $config['gallery']['photos'][0]
         );
+
+        // Latar fallback default tema (nama file polos) → URL absolut, bukan relatif.
+        foreach ($config['backgrounds']['photos'] as $background) {
+            $this->assertStringContainsString(
+                '/templates/khitan-classic/assets/img/gallery/',
+                $background
+            );
+        }
     }
 
     public function test_galeri_fallback_json_memakai_folder_aset_tema(): void

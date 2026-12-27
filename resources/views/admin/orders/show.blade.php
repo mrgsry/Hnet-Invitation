@@ -105,6 +105,14 @@
                     <a href="{{ route('admin.invitations.show', $order->invitation) }}" class="mt-2 block text-sm font-medium text-brand hover:underline">Buka undangan</a>
                 </section>
             @endif
+
+            <section class="rounded-2xl border border-border bg-white p-5 shadow-sm">
+                <h2 class="text-sm font-semibold text-gray-700">Chat Pelanggan</h2>
+                <p class="mt-1 text-xs text-gray-500">Percakapan live chat pesanan ini.</p>
+                <a href="{{ route('admin.chat.show', $chatConversation) }}" class="mt-2 inline-flex items-center gap-1 text-sm font-medium text-brand hover:underline">
+                    Buka chat pesanan
+                </a>
+            </section>
         </aside>
     </div>
 </x-admin-layout>

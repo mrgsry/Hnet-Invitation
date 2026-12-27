@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\CategoryController;
+use App\Http\Controllers\Admin\ChatController;
 use App\Http\Controllers\Admin\CustomerController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\InvitationController;
@@ -66,6 +67,14 @@ Route::middleware(['auth', 'verified', 'role:admin'])->prefix('admin')->name('ad
     Route::get('customer', [CustomerController::class, 'index'])->name('customers.index');
     Route::get('customer/{user}', [CustomerController::class, 'show'])->name('customers.show');
     Route::post('customer/{user}/toggle', [CustomerController::class, 'toggle'])->name('customers.toggle');
+
+    // Chat pelanggan (live chat per pesanan)
+    Route::get('chat', [ChatController::class, 'index'])->name('chat.index');
+    Route::get('chat/{conversation}', [ChatController::class, 'show'])->name('chat.show');
+    Route::get('chat/{conversation}/fetch', [ChatController::class, 'fetch'])->name('chat.fetch');
+    Route::post('chat/{conversation}', [ChatController::class, 'store'])
+        ->middleware('throttle:chat-send')
+        ->name('chat.store');
 
     // Pengaturan
     Route::get('pengaturan', [SettingController::class, 'index'])->name('settings.index');

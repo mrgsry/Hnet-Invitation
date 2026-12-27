@@ -95,4 +95,6 @@
             </div>
         </section>
     </div>
+
+    @include('customer.partials.chat-widget')
 </x-customer-layout>

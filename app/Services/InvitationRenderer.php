@@ -177,8 +177,10 @@ class InvitationRenderer
 
         if ($paths->isNotEmpty()) {
             return [
-                // app.js menyusun URL sebagai folder+nama; folder kosong + URL penuh = URL penuh.
-                'folder' => '',
+                // Foto = URL storage absolut — app.js (resolveSrc) tidak menempel
+                // folder di depan URL absolut. Folder tetap diisi URL galeri tema
+                // agar nama file tema (backgrounds, fallback) tetap dapat dirakit.
+                'folder' => \Illuminate\Support\Str::finish($this->themeAsset('assets/img/gallery/', $folder), '/'),
                 'photos' => $paths->map(fn (string $path): string => $this->storageUrl($path))->all(),
                 'lazy' => $lazy,
             ];
@@ -220,13 +222,14 @@ class InvitationRenderer
             return ['photos' => (array) ($config['backgrounds']['photos'] ?? [])];
         }
 
-        $photos = array_map(function (string $name) use ($config, $folder): string {
-            // Path/URL storage (mengandung pemisah) → URL penuh; nama file polos → folder galeri.
+        $photos = array_map(function (string $name) use ($folder): string {
+            // Path/URL storage (mengandung pemisah) → URL penuh; nama file polos
+            // → URL aset galeri tema (absolut) agar valid dari path halaman mana pun.
             if (str_contains($name, '/') || str_contains($name, '\\')) {
                 return $this->isStoragePath($name) ? $this->storageUrl($name) : $this->themeAsset($name, $folder);
             }
 
-            return ($config['gallery']['folder'] ?? '').$name;
+            return $this->themeAsset('assets/img/gallery/'.$name, $folder);
         }, $names);
 
         return ['photos' => $photos];

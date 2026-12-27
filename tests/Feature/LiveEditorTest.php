@@ -189,4 +189,76 @@ class LiveEditorTest extends TestCase
         // isPreview: view_count tidak bertambah walau undangan published.
         $this->assertSame(0, $this->invitation->fresh()->view_count);
     }
+
+    public function test_response_pratinjau_customer_dan_admin_tidak_dicache_browser(): void
+    {
+        // Iframe pratinjau memakai src tanpa cache-buster saat editor dibuka;
+        // tanpa no-store, galeri/latar/musik yang baru diupload tak tampil
+        // karena browser memakai render lama dari cache HTTP.
+        // Symfony ResponseHeaderBag menambahkan directive `private` otomatis,
+        // jadi diverifikasi directive-nya, bukan string header persis.
+        $customer = $this->actingAs($this->owner)
+            ->get('/app/undangan/'.$this->invitation->slug.'/pratinjau')
+            ->assertOk();
+
+        $this->assertStringContainsString('no-store', (string) $customer->headers->get('Cache-Control'));
+        $this->assertSame('no-cache', $customer->headers->get('Pragma'));
+
+        $admin = $this->actingAs($this->admin)
+            ->get('/admin/undangan/'.$this->invitation->slug.'/pratinjau')
+            ->assertOk();
+
+        $this->assertStringContainsString('no-store', (string) $admin->headers->get('Cache-Control'));
+        $this->assertSame('no-cache', $admin->headers->get('Pragma'));
+    }
+
+    public function test_form_editor_memuat_hidden_method_put_untuk_submit_manual(): void
+    {
+        // Tombol "Simpan Data Undangan" mensubmit form native; tanpa hidden
+        // _method=PUT, POST polos ditolak 405 karena route hanya PUT.
+        $this->actingAs($this->owner)
+            ->get('/app/undangan/'.$this->invitation->slug.'/edit')
+            ->assertOk()
+            ->assertSee('name="_method" value="PUT"', false);
+
+        $this->actingAs($this->admin)
+            ->get('/admin/undangan/'.$this->invitation->slug.'/edit')
+            ->assertOk()
+            ->assertSee('name="_method" value="PUT"', false);
+    }
+
+    public function test_editor_agenda_bisa_ditambah_row_oriented_dan_minimal_satu_baris(): void
+    {
+        // Form editor menyediakan tombol tambah baris + template baris + nama
+        // input row-oriented (kontrak server agenda.*.time / agenda.*.title).
+        $this->actingAs($this->owner)
+            ->get('/app/undangan/'.$this->invitation->slug.'/edit')
+            ->assertOk()
+            ->assertSee('Tambah Baris', false)
+            ->assertSee('id="agenda-row-template"', false)
+            ->assertSee('name="agenda[0][time]"', false);
+
+        // Simpan susunan acara row-oriented: baris kosong dibuang otomatis.
+        $this->actingAs($this->owner)
+            ->post('/app/undangan/'.$this->invitation->slug.'/data', [
+                '_method' => 'PUT',
+                'agenda' => [
+                    ['time' => '07.00', 'title' => 'Arak-arakan'],
+                    ['time' => '', 'title' => ''],
+                ],
+            ])
+            ->assertRedirect();
+
+        $this->invitation->refresh();
+
+        $this->assertCount(1, $this->invitation->agenda);
+        $this->assertSame('Arak-arakan', $this->invitation->agenda[0]['title']);
+
+        // Tampilan ulang editor menampilkan baris tersimpan.
+        $this->actingAs($this->owner)
+            ->get('/app/undangan/'.$this->invitation->slug.'/edit')
+            ->assertOk()
+            ->assertSee('name="agenda[0][time]" value="07.00"', false)
+            ->assertSee('name="agenda[0][title]" value="Arak-arakan"', false);
+    }
 }

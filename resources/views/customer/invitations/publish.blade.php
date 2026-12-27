@@ -11,6 +11,14 @@
         <div class="mt-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700" role="alert">{{ $errors->first() }}</div>
     @endif
 
+    @php $paymentSettled = $invitation->order?->isPaymentSettled() ?? true @endphp
+
+    @if (! $paymentSettled)
+        <div class="mt-4 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
+            Pembayaran belum selesai — undangan baru bisa tayang setelah pembayaran diverifikasi admin.
+        </div>
+    @endif
+
     @if ($invitation->status === 'published')
         <section class="mt-6 rounded-2xl border border-emerald-200 bg-white p-6 shadow-sm">
             <h2 class="text-base font-semibold text-emerald-700">Undangan sedang tayang 🎉</h2>
@@ -48,11 +56,21 @@
         <p class="mt-1 text-xs text-gray-500">{{ $percent }}% lengkap</p>
 
         @if ($invitation->status !== 'published')
-            @if ($isComplete)
+            @if ($isComplete && $paymentSettled)
                 <div class="mt-6">
                     <x-confirm-form action="{{ route('customer.invitation.publish', $invitation) }}" method="POST" label="Publikasikan Sekarang" variant="primary"
                                     title="Publikasikan undangan?" description="Undangan tayang di tautan publik dan tamu bisa mengaksesnya. Masa aktif mengikuti tanggal acara +30 hari." confirmLabel="Ya, tayangkan"/>
                 </div>
+            @elseif ($isComplete)
+                {{-- Pembayaran belum tuntas: tombol publikasi membuka popup pembayaran, bukan submit publish. --}}
+                <div class="mt-6">
+                    <button type="button" onclick="document.getElementById('payment-modal').showModal()"
+                            class="rounded-lg bg-brand px-4 py-2 text-sm font-semibold text-paper hover:bg-brand-dark">
+                        Publikasikan Sekarang
+                    </button>
+                    <p class="mt-2 text-xs text-gray-500">Pembayaran belum selesai — selesaikan pembayaran untuk menayangkan undangan.</p>
+                </div>
+                <x-payment-modal :order="$invitation->order" :bank="$bank"/>
             @else
                 <p class="mt-6 rounded-lg bg-amber-50 px-4 py-3 text-sm text-amber-700">
                     Lengkapi semua butir di atas sebelum mempublikasikan —

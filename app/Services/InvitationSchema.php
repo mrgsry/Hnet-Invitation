@@ -40,6 +40,46 @@ class InvitationSchema
     ];
 
     /**
+     * Contoh isi per key editor — placeholder agar customer tahu apa yang
+     * harus diisi (docs/04 editor). Contoh mengikuti data demo undangan.
+     */
+    private const PLACEHOLDERS = [
+        'child.name' => 'Contoh: Rafa Aditya Pratama',
+        'child.nickname' => 'Contoh: Rafa',
+        'parents.father' => 'Contoh: Bpk. Hendra Pratama',
+        'parents.mother' => 'Contoh: Ibu Sari Wulandari',
+        'event.dayLabel' => 'Contoh: Ahad, 12 Juli 2026',
+        'event.timeLabel' => 'Contoh: 07.00 WIB — 10.00 WIB',
+        'event.address' => 'Contoh: Kediaman Keluarga, Jl. Melati No. 12, Bogor',
+        'event.addressDetail' => 'Contoh: Halaman rumah, tenda hijau di samping masjid',
+        'event.mapsUrl' => 'Tempel tautan Google Maps lokasi acara',
+        'event.dressCode' => 'Contoh: Bebas rapi — aksen hijau/putih',
+        'quote' => 'Tulis doa atau kutipan singkat untuk tamu…',
+        'rsvp.waNumber' => 'Contoh: 6281234567890',
+        'sender.host' => 'Contoh: Keluarga Besar Hendra Pratama',
+    ];
+
+    /**
+     * Placeholder field editor: `placeholder` eksplisit di schema menang,
+     * lalu contoh bawaan per key, lalu contoh generik untuk tipe URL.
+     * Null berarti tanpa placeholder (date/select/switch/tak dikenal).
+     */
+    public static function placeholderFor(array $field): ?string
+    {
+        if (filled($field['placeholder'] ?? null)) {
+            return (string) $field['placeholder'];
+        }
+
+        $key = (string) ($field['key'] ?? '');
+
+        if (array_key_exists($key, self::PLACEHOLDERS)) {
+            return self::PLACEHOLDERS[$key];
+        }
+
+        return ($field['type'] ?? 'text') === 'url' ? 'https://…' : null;
+    }
+
+    /**
      * Daftar grup field schema milik sebuah template (normal, list).
      */
     public static function groups(Template $template): array

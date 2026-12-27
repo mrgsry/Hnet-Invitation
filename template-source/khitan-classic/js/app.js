@@ -95,6 +95,12 @@
     if (el) el.hidden = hidden;
   }
 
+  // Foto storage datang sebagai URL absolut; jangan tempel folder di depannya.
+  function resolveSrc(folder, file) {
+    var f = String(file || '');
+    return /^(https?:)?\/\//i.test(f) || f.charAt(0) === '/' ? f : folder + f;
+  }
+
   var HTML_ESCAPES = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
 
   // Escape untuk nilai yang dimasukkan ke innerHTML (konfigurasi/tamu).
@@ -624,7 +630,7 @@
         }
         queueAuto();
       }, { once: true });
-      img.src = folder + file;
+      img.src = resolveSrc(folder, file);
 
       btn.appendChild(img);
       track.appendChild(btn);
@@ -647,7 +653,7 @@
         thumbImg.addEventListener('error', function () {
           thumb.hidden = true;
         }, { once: true });
-        thumbImg.src = folder + file;
+        thumbImg.src = resolveSrc(folder, file);
 
         thumb.appendChild(thumbImg);
         thumbsWrap.appendChild(thumb);
@@ -756,7 +762,7 @@
     }
 
     sources.forEach(function (file, index) {
-      var src = folder + file;
+      var src = resolveSrc(folder, file);
       layers[index].style.backgroundImage = cssUrl(src);
       var preload = new Image();
       preload.decoding = 'async';
@@ -941,7 +947,7 @@
       var list = state.gallery.photos;
       if (!list.length) return;
       current = (index + list.length) % list.length;
-      imgEl.src = state.gallery.folder + list[current];
+      imgEl.src = resolveSrc(state.gallery.folder, list[current]);
       imgEl.alt = 'Foto ' + state.gallery.altBase + ' nomor ' + (current + 1);
       if (caption) caption.textContent = (current + 1) + ' / ' + list.length;
     }

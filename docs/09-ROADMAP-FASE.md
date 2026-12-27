@@ -79,3 +79,4 @@
 3. QR code undangan + halaman ucapan/RSVP tamu (tabel `rsvp_messages`).
 4. Notifikasi WhatsApp admin otomatis saat ada order baru.
 5. Perpanjangan undangan expired (upsell) + program reseller.
+6. Live chat per pesanan dengan auto-responder + handoff admin — **sudah diimplementasi** (docs/07 §2b, docs/04 §5c); upgrade lanjutan: notifikasi real-time via SSE/Reverb.

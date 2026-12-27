@@ -3,6 +3,7 @@
         ['route' => 'admin.dashboard', 'label' => 'Dashboard', 'icon' => 'M3 12l9-9 9 9M5 10v10h14V10', 'exact' => true],
         ['route' => 'admin.orders.index', 'label' => 'Order', 'icon' => 'M3 7h18M3 12h18M3 17h12', 'badge' => $pendingVerificationCount ?? 0],
         ['route' => 'admin.works.index', 'label' => 'Pengerjaan', 'icon' => 'M9 5h6M9 3h6v4H9zM5 7h14v14H5zM8 12h8M8 16h5'],
+        ['route' => 'admin.chat.index', 'label' => 'Chat', 'icon' => 'M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z', 'badge' => $chatUnreadCount ?? 0],
         ['route' => 'admin.invitations.index', 'label' => 'Undangan', 'icon' => 'M16 12a4 4 0 10-8 0 4 4 0 008 0zM3 20c1-4 4-6 9-6s8 2 9 6'],
         ['route' => 'admin.templates.index', 'label' => 'Template', 'icon' => 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z'],
         ['route' => 'admin.categories.index', 'label' => 'Kategori', 'icon' => 'M3 6h18M3 12h18M3 18h18'],

@@ -23,7 +23,7 @@
         <p class="px-5 py-4 text-xs text-gray-400">© {{ date('Y') }} HNET Solution</p>
     </aside>
 
-    <div class="flex min-w-0 flex-1 flex-col">
+    <div class="flex min-h-screen min-w-0 flex-1 flex-col">
         <!-- Topbar -->
         <header class="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-border bg-white px-4 shadow-sm sm:px-6">
             <div class="flex items-center gap-3">
@@ -68,14 +68,15 @@
             {{ $slot }}
         </main>
 
-        <footer class="border-t border-border bg-white py-4 text-center text-xs text-gray-500 lg:hidden">
+        <footer class="sticky bottom-0 z-30 border-t border-border bg-white py-4 text-center text-xs text-gray-500 lg:hidden">
             © {{ date('Y') }} HNET Solution — HnetInvitation
         </footer>
     </div>
 </div>
 
 <!-- Navigasi mobile: bottom sheet (docs/04 pembuka) -->
-<dialog id="admin-mobile-nav" class="backdrop:bg-black/50">
+<dialog id="admin-mobile-nav"
+        class="fixed inset-x-0 bottom-0 m-0 w-full max-w-none overflow-hidden backdrop:bg-black/50">
     <div class="rounded-t-2xl border-t-2 border-brand bg-white p-4 pt-6">
         <div class="mx-auto mb-4 h-1.5 w-12 rounded-full bg-gray-300" aria-hidden="true"></div>
         <h2 class="mb-3 text-sm font-semibold text-gray-500">Menu Admin</h2>

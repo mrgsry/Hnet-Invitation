@@ -7,6 +7,7 @@ use App\Models\Invitation;
 use App\Models\Template;
 use App\Models\User;
 use App\Services\InvitationRenderer;
+use App\Services\InvitationSchema;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
@@ -100,5 +101,25 @@ class SchemaMergeTest extends TestCase
         // Kolom terstruktur (sumber kebenaran editor customer) menimpa default;
         // khusus event.dayLabel, JSON customer dijaga (docs/06 §4).
         $this->assertSame('Anak Kolom', $config['child']['name']);
+    }
+
+    public function test_placeholder_placeholder_schema_menang_dan_fallback_per_key(): void
+    {
+        // Placeholder eksplisit di schema selalu menang.
+        $this->assertSame(
+            'Isi sesukamu',
+            InvitationSchema::placeholderFor(['key' => 'bebas', 'type' => 'text', 'placeholder' => 'Isi sesukamu'])
+        );
+
+        // Tanpa schema placeholder → contoh bawaan per key.
+        $this->assertSame('Contoh: Rafa', InvitationSchema::placeholderFor(['key' => 'child.nickname', 'type' => 'text']));
+        $this->assertSame('Contoh: 6281234567890', InvitationSchema::placeholderFor(['key' => 'rsvp.waNumber', 'type' => 'text']));
+
+        // Key tak dikenal bertipe url → contoh generik URL.
+        $this->assertSame('https://…', InvitationSchema::placeholderFor(['key' => 'sosial.ig', 'type' => 'url']));
+
+        // Key tak dikenal bertipe lain (date, text) → tanpa placeholder.
+        $this->assertNull(InvitationSchema::placeholderFor(['key' => 'event.dateISO', 'type' => 'date']));
+        $this->assertNull(InvitationSchema::placeholderFor(['key' => 'tanpa-contoh', 'type' => 'text']));
     }
 }

@@ -86,6 +86,14 @@ Untuk order `setup_mode=assisted` yang sudah `paid`. Menu sidebar baru "Pengerja
 3. Customer publish sendiri setelah puas (revisi kecil via editor/WA) → `completed` otomatis saat undangan `published`.
 Badge: `in_progress`=kuning, `awaiting_review`=biru, `completed`=hijau. Antrean diurutkan `paid_at` ASC.
 
+## 5c. Chat Pelanggan (`/admin/chat`)
+
+Antrean live chat per pesanan (docs/07 §2b). Menu sidebar **"Chat"** + badge merah pesan customer (fase live) yang belum dibaca — fase bot dijawab asisten otomatis, tidak mengganggu admin.
+
+**Index:** tabel percakapan: kode order + template, customer (nama/WA), potongan pesan terakhir, badge fase (Asisten=amber / Langsung=hijau) + counter belum-dibaca, aktivitas terakhir. Urut `last_message_at` DESC, paginate 15.
+
+**Show:** percakapan berupa bubble (customer kiri putih, asisten kiri berlabel, balasan admin kanan hijau), kartu konteks pesanan (template, mode, status, nominal unik bila pending), tombol ke halaman verifikasi order, form balasan (maks 1000 karakter). Membuka halaman menandai pesan customer terbaca; membalas mengunci fase "Langsung" (bot berhenti membalas). Polling JSON 5 detik untuk pesan masuk baru (`admin.chat.fetch`).
+
 ## 6. Customer (`/admin/customer`)
 
 Tabel: nama, email, WA, terdaftar, jumlah undangan, jumlah order paid, status, aksi.
@@ -116,6 +124,7 @@ Cache `SettingService` wajib di-flush saat update.
 - **Badge status** konsisten: draft=abu, pending=kuning, published=hijau, expired=merah, cancelled=merah muda.
 - Semua tabel responsif: berubah jadi kartu bertumpuk di < 640px.
 - Sidebar menandai halaman aktif; nomor badge untuk order pending.
+- Topbar admin `sticky top-0`; footer aplikasi ramping `sticky bottom-0` (layout customer full, layout admin versi mobile) — header & footer selalu terlihat, hanya konten yang menggulir, konsisten dengan panel chat.
 - Keyboard: semua aksi reachable via Tab; modal menutup dengan Esc; focus ter-trap saat modal terbuka.
 
 ## 9. Keamanan Khusus Admin

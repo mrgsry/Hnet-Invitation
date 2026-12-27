@@ -244,4 +244,13 @@ Seeder:
 | Kode unik nominal transfer duplikat | Loop generate sampai `unique_amount` belum dipakai order berstatus `pending` |
 | Customer menghapus akun | Blokir (`is_active=false`) — jangan hard delete agar undangan aktif tetap berjalan sampai expired |
 
+## 12. Live Chat (`chat_conversations`, `chat_messages`) — docs/07 §2b
+
+| Tabel | Kolom penting |
+|---|---|
+| `chat_conversations` | `order_id` FK **unique** (1 percakapan per order, cascade delete), `user_id` FK, `status` enum(`bot`,`live`) default `bot`, `bot_exchanges` tinyint 0–3 (batas auto-responder), `admin_id` FK nullable (admin penanggap terakhir), `last_message_at` + index `status`, index `last_message_at` |
+| `chat_messages` | `conversation_id` FK cascade, `sender_role` enum(`customer`,`bot`,`admin`) — dipaksa server, tidak dari input, `user_id` FK nullable (null = pesan bot), `body` varchar(1000), `read_at` nullable + index `(conversation_id, created_at)` dan `(conversation_id, sender_role, read_at)` |
+
+Badge belum-dibaca admin hanya menghitung pesan `sender_role=customer` pada percakapan berstatus `live`.
+
 
