@@ -173,6 +173,24 @@ class CustomerGuestBroadcastTest extends TestCase
         $this->assertStringContainsString('Addar Quthni Poldi', $decoded);
     }
 
+    public function test_semua_halaman_customer_ter_render(): void
+    {
+        $guest = $this->invitation->guests()->create([
+            'name' => 'Rina',
+            'token' => '11111111-2222-3333-4444-555555555555',
+        ]);
+
+        $this->actingCustomer()->get(route('customer.dashboard'))->assertOk();
+        $this->actingCustomer()->get(route('customer.order.index'))->assertOk();
+        $this->actingCustomer()->get(route('customer.invitation.show', $this->invitation))->assertOk();
+        $this->actingCustomer()->get(route('customer.invitation.edit', $this->invitation))->assertOk();
+        $this->actingCustomer()->get(route('customer.invitation.publish.show', $this->invitation))->assertOk();
+        $this->actingCustomer()->get(route('customer.invitation.preview', $this->invitation))->assertOk();
+        $this->actingCustomer()->get(route('customer.gallery.index', $this->invitation))->assertOk();
+        $this->actingCustomer()->get(route('customer.guest.index', $this->invitation))->assertOk();
+        $this->actingCustomer()->get(route('customer.broadcast.index', $this->invitation))->assertOk();
+    }
+
     public function test_tamu_dan_broadcast_tidak_bisa_diakses_customer_lain(): void
     {
         $guest = $this->invitation->guests()->create([
