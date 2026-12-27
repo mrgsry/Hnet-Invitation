@@ -45,7 +45,7 @@
     guestFallback: '— Sahabat —',
     guestNote: 'Mohon doa restu dan kehadiran Bapak/Ibu/Saudara/i',
     eventTitle: 'Detail Acara',
-    eventLead: 'Dengan memohon rahmat dan ridha Allah SWT, kami mengundang Bapak/Ibu/Saudara/i untuk hadir pada acara:',
+    eventLead: 'Dengan memohon rahmat dan ridha Allah SWT, kami mengundang Bapak/Ibu/Saudara/i untuk hadir pada acara khitanan anak laki-laki kami, dengan detail acara:',
     agendaTitle: 'Susunan Acara',
     maps: 'Lihat Lokasi',
     icsBtn: 'Simpan ke Kalender',
