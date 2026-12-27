@@ -1,0 +1,62 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Http\Controllers\Controller;
+use App\Http\Requests\Admin\InvitationDataRequest;
+use App\Models\Invitation;
+use App\Services\InvitationDataWriter;
+use App\Services\InvitationSchema;
+use Illuminate\Contracts\View\View;
+use Illuminate\Http\RedirectResponse;
+
+/**
+ * Admin menyetel data undangan langsung (jalur "dibantu admin") — struktur
+ * form mengikuti settings_schema tema; validasi identik editor customer.
+ */
+class InvitationDataController extends Controller
+{
+    public function edit(Invitation $invitation): View
+    {
+        $invitation->load(['user', 'template']);
+
+        return view('admin.invitations.edit', [
+            'invitation' => $invitation,
+            'groups' => $invitation->template
+                ? InvitationSchema::groups($invitation->template)
+                : [],
+        ]);
+    }
+
+    public function update(InvitationDataRequest $request, Invitation $invitation): RedirectResponse
+    {
+        $template = $invitation->template;
+
+        if ($template === null) {
+            return back()->withErrors('Undangan tidak punya template — tidak ada schema editor.');
+        }
+
+        $groups = InvitationSchema::groups($template);
+
+        // Key yang diizinkan hanya dari schema template (whitelist — keamanan).
+        $allowedKeys = collect($groups)
+            ->flatMap(fn (array $group): array => array_column($group['fields'], 'key'))
+            ->all();
+
+        $fields = collect((array) $request->input('fields', []))
+            ->only($allowedKeys)
+            ->map(fn ($value): ?string => $value === null ? null : (string) $value)
+            ->all();
+
+        app(InvitationDataWriter::class)->write(
+            $invitation,
+            $fields,
+            $request->has('features') ? (array) $request->input('features', []) : null,
+            $request->has('agenda') ? (array) $request->input('agenda', []) : null,
+        );
+
+        return redirect()
+            ->route('admin.invitations.show', $invitation)
+            ->with('status', 'Data undangan berhasil disimpan.');
+    }
+}

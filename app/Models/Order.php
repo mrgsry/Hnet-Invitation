@@ -24,6 +24,10 @@ class Order extends Model
         'verified_at',
         'expires_at',
         'notes',
+        'payment_proof',
+        'unique_amount',
+        'admin_note',
+        'paid_at',
     ];
 
     protected function casts(): array
@@ -31,9 +35,32 @@ class Order extends Model
         return [
             'amount' => 'decimal:2',
             'assisted_fee' => 'decimal:2',
+            'unique_amount' => 'decimal:2',
             'verified_at' => 'datetime',
             'expires_at' => 'datetime',
+            'paid_at' => 'datetime',
         ];
+    }
+
+    /**
+     * Status dibayar: order aktif atau menunggu review customer (assisted) —
+     * dipakai statistik pendapatan dan tab "Dibayar" (docs/04 §1, §5).
+     */
+    public function isPaid(): bool
+    {
+        return $this->paid_at !== null;
+    }
+
+    /**
+     * Label badge work_status untuk antrean pengerjaan.
+     */
+    public function workStatusBadge(): string
+    {
+        return match ($this->work_status) {
+            'in_progress' => 'in_progress',
+            'done' => $this->status === 'review' ? 'review' : 'done',
+            default => 'todo',
+        };
     }
 
     public function user(): BelongsTo

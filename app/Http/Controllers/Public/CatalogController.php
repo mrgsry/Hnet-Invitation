@@ -46,7 +46,7 @@ class CatalogController extends Controller
             ->when(
                 $request->input('urut') === 'populer',
                 fn ($query) => $query
-                    ->withCount(['orders as paid_orders_count' => fn ($order) => $order->where('status', 'paid')])
+                    ->withCount(['orders as paid_orders_count' => fn ($order) => $order->whereNotNull('paid_at')])
                     ->orderByDesc('paid_orders_count')
                     ->orderBy('sort_order')
                     ->orderBy('id')

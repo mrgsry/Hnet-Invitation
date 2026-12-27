@@ -17,6 +17,7 @@ class Invitation extends Model
         'order_id',
         'slug',
         'title',
+        'data',
         'child_name',
         'child_nickname',
         'event_date',
@@ -40,6 +41,7 @@ class Invitation extends Model
     {
         return [
             'event_date' => 'datetime',
+            'data' => 'array',
             'agenda' => 'array',
             'features' => 'array',
             'gallery' => 'array',

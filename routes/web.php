@@ -1,6 +1,5 @@
 <?php
 
-use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Customer\DashboardController as CustomerDashboardController;
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
@@ -12,7 +11,6 @@ Route::get('/', function () {
 // Katalog publik (Fase 3) — didefinisikan SEBELUM auth & catch-all agar
 // tidak tertangkap rute /{slug}. Nama rute mengikuti docs/03 §1.
 use App\Http\Controllers\Public\CatalogController;
-use App\Http\Controllers\Public\InvitationController;
 use App\Http\Controllers\Public\LandingController;
 use App\Http\Controllers\Public\TemplateController;
 
@@ -33,10 +31,6 @@ Route::get('/undangan-tidak-tersedia', fn () => response()->view('errors.404', [
 
 // Area terproteksi: peran ditentukan middleware role:...
 Route::middleware(['auth', 'verified'])->group(function () {
-    Route::get('/admin', [AdminDashboardController::class, 'index'])
-        ->middleware('role:admin')
-        ->name('admin.dashboard');
-
     Route::get('/app', [CustomerDashboardController::class, 'index'])
         ->middleware('role:customer')
         ->name('customer.dashboard');
@@ -62,20 +56,7 @@ require __DIR__.'/auth.php';
 | Undangan Publik (Template Engine — Fase 2)
 |--------------------------------------------------------------------------
 |
-| Rute setelah auth: `/{slug}` adalah catch-all, sehingga hanya menangkap
-| path yang tidak dipakai route internal (admin, app, auth, preview).
-| Slug dibatasi karakter aman agar tak menggerus segmen rute lain.
+| Rute catch-all DIPINDAH ke routes/invitation-catchall.php yang di-load
+| setelah routes admin — agar `/admin` dll. tidak tertangkap `/{slug}`.
 |
 */
-
-Route::get('/preview/{template:slug}', [TemplateController::class, 'preview'])
-    ->name('public.template.preview');
-
-Route::get('/{slug}/t/{token}', [InvitationController::class, 'guest'])
-    ->where('slug', '[a-z0-9-]+')
-    ->where('token', '[a-zA-Z0-9_-]+')
-    ->name('invitation.guest');
-
-Route::get('/{slug}', [InvitationController::class, 'show'])
-    ->where('slug', '[a-z0-9-]+')
-    ->name('invitation.show');
