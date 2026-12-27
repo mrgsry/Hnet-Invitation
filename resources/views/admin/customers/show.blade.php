@@ -38,7 +38,7 @@
                 @empty
                     <p class="text-sm text-gray-500">Belum ada undangan.</p>
                 @endforelse
-                {{ $invitations->links('pagination.simple-default') }}
+                {{ $invitations->links('pagination::simple-tailwind') }}
             </section>
 
             <section class="rounded-2xl border border-border bg-white p-5 shadow-sm" aria-labelledby="cust-orders">
@@ -56,7 +56,7 @@
                 @empty
                     <p class="text-sm text-gray-500">Belum ada order.</p>
                 @endforelse
-                {{ $orders->links('pagination.simple-default') }}
+                {{ $orders->links('pagination::simple-tailwind') }}
             </section>
         </div>
     </div>
