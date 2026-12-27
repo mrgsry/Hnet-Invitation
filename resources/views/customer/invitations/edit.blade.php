@@ -23,7 +23,9 @@
         <div class="mt-4 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800" role="status">{{ session('status') }}</div>
     @endif
 
-    <div class="mt-6 grid gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,540px)] xl:items-start">
+    {{-- Kolom pratinjau melar setinggi baris (tanpa items-start) agar panel xl:sticky
+         punya ruang mengikuti scroll saat form editor panjang ke bawah. --}}
+    <div class="mt-6 grid gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,540px)]">
         <div class="min-w-0 space-y-6">
             <aside class="grid gap-4 sm:grid-cols-2">
                 <nav class="rounded-2xl border border-border bg-white p-4 shadow-sm" aria-label="Navigasi bagian editor">
