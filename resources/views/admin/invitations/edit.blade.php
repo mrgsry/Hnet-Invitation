@@ -6,14 +6,15 @@
         <h1 class="mt-2 text-xl font-bold text-gray-800 sm:text-2xl">Setel Data: {{ $invitation->title }}</h1>
     </div>
 
-    {{-- Kolom pratinjau melar setinggi baris (tanpa items-start) agar panel xl:sticky
-         punya ruang mengikuti scroll saat form editor panjang ke bawah. --}}
+    {{-- Editor: kiri = SATU card form (isi scroll di dalam card, footer simpan tetap);
+         kanan = card pratinjau sticky + tinggi viewport (tidak ikut scroll). --}}
     <div class="grid gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,540px)]">
         <div class="min-w-0">
             @include('admin.partials.invitation-editor', [
                 'action' => route('admin.invitations.update', $invitation),
                 'invitation' => $invitation,
                 'groups' => $groups,
+                'tall' => true,
             ])
         </div>
 

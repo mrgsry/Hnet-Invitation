@@ -1,18 +1,29 @@
-@props(['action', 'invitation', 'groups'])
+@props(['action', 'invitation', 'groups', 'tall' => false, 'topView' => null])
 
 @php
     $oldFields = old('fields', []);
     $oldAgenda = old('agenda', []);
 @endphp
 
-<form method="POST" action="{{ $action }}" id="invitation-data-form" class="space-y-6" aria-label="Editor data undangan">
+{{-- Satu card untuk seluruh input (docs/04 editor). tall=true: tinggi card
+     mengikuti viewport dan isi bergulir DI DALAM card; tombol simpan tetap
+     terlihat di footer. topView: partial opsional (mis. nav bagian customer)
+     yang dirender di awal area scroll. --}}
+<form method="POST" action="{{ $action }}" id="invitation-data-form" aria-label="Editor data undangan"
+      class="flex flex-col overflow-hidden rounded-2xl border border-border bg-white shadow-sm {{ $tall ? 'xl:h-[calc(100vh-8rem)]' : '' }}">
     @csrf
 
-    @forelse ($groups as $group)
-        <fieldset class="rounded-2xl border border-border bg-white p-5 shadow-sm">
-            <legend class="px-2 text-sm font-semibold text-brand">{{ $group['label'] }}</legend>
+    <div class="min-h-0 flex-1 overflow-y-auto p-5">
+        @if ($topView)
+            @include($topView)
+        @endif
 
-            <div class="space-y-4">
+        @forelse ($groups as $group)
+            <section id="grup-{{ $loop->iteration }}"
+                     class="border-b border-border/70 py-6 first:pt-0 last:border-b-0 last:pb-0 scroll-mt-2">
+                <h3 class="text-sm font-semibold text-brand">{{ $group['label'] }}</h3>
+
+                <div class="mt-4 space-y-4">
                 @foreach ($group['fields'] as $field)
                     @php
                         $key = $field['key'];
@@ -110,13 +121,16 @@
                         </div>
                     @endif
                 @endforeach
-            </div>
-        </fieldset>
-    @empty
-        <x-empty-state title="Template belum punya schema editor" description="Tambahkan settings_schema di halaman template."/>
-    @endforelse
+                </div>
+            </section>
+        @empty
+            <x-empty-state title="Template belum punya schema editor" description="Tambahkan settings_schema di halaman template."/>
+        @endforelse
+    </div>
 
-    <button type="submit" class="rounded-lg bg-brand px-5 py-2 text-sm font-semibold text-paper hover:bg-brand-dark">
-        Simpan Data Undangan
-    </button>
+    <div class="border-t border-border bg-gray-50 px-5 py-3">
+        <button type="submit" class="rounded-lg bg-brand px-5 py-2 text-sm font-semibold text-paper hover:bg-brand-dark">
+            Simpan Data Undangan
+        </button>
+    </div>
 </form>
