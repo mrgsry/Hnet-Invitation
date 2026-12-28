@@ -1,0 +1,178 @@
+{
+  "folder": "baroque-dark-red",
+  "name": "Bordeaux Baroque — Pernikahan",
+  "version": "1.0.2",
+  "description": "Undangan pernikahan marun gelap berkilau emas: sampul surat berpeluk lilin, hitung mundur, galeri memanjang, sampul digital, konfirmasi kehadiran, papan doa, dan gulir otomatis antar bagian.",
+  "defaults": {
+    "child": {
+      "name": "Danendra & Kinanti",
+      "nickname": ""
+    },
+    "couple": {
+      "groom": {
+        "name": "Danendra Aryasatya, S.T.",
+        "nickname": "Danendra",
+        "order": "Putra kedua dari",
+        "father": "Bpk. H. Suryo Wibowo",
+        "mother": "Ibu Hj. Ratna Kusuma",
+        "photo": ""
+      },
+      "bride": {
+        "name": "Kinanti Puspita Sari, S.Psi.",
+        "nickname": "Kinanti",
+        "order": "Putri pertama dari",
+        "father": "Bpk. Ir. Hendarto Purnomo",
+        "mother": "Ibu Hj. Wiwik Handayani",
+        "photo": ""
+      }
+    },
+    "event": {
+      "type": "pernikahan",
+      "dateISO": "2027-06-12T10:00:00+07:00",
+      "dayLabel": "Sabtu, 12 Juni 2027",
+      "timeLabel": "10.00 – 13.00 WIB",
+      "address": "Griya Andrawina, Jl. Cendana Raya No. 14, Yogyakarta",
+      "addressDetail": "Pendopo utama, sisi timur",
+      "mapsUrl": "https://maps.app.goo.gl/",
+      "agenda": [
+        { "time": "08.00 - 09.30", "title": "Akad Nikah" },
+        { "time": "10.00 - 13.00", "title": "Resepsi" }
+      ],
+      "dressCode": "Nuansa marun & emas"
+    },
+    "akad": {
+      "dateLabel": "Sabtu, 12 Juni 2027",
+      "timeLabel": "08.00 - 09.30 WIB",
+      "address": "Masjid Agung Nurul Iman, Jl. Cendana No. 2, Yogyakarta",
+      "mapsUrl": "https://maps.app.goo.gl/"
+    },
+    "quote": "وَمِنْ آيَاتِهِ أَنْ خَلَقَ لَكُمْ مِنْ أَنْفُسِكُمْ أَزْوَاجًا لِتَسْكُنُوا إِلَيْهَا وَجَعَلَ بَيْنَكُمْ مَوَدَّةً وَرَحْمَةً\n\n“Salah satu tanda kebesaran-Nya: Dia menjadikan pasangan bagi kalian dari golongan kalian sendiri, agar kalian menemukan ketenangan padanya, lalu ditumbuhkan-Nya rasa saling menyayangi di antara kalian.” (QS. Ar-Rum: 21)",
+    "story": {
+      "text": "2018 | Bersua di Perpustakaan | Pertemuan pertama terjadi saat sama-sama mengejar buku referensi yang tinggal satu di rak. Sejak hari itu, obrolan kami tak pernah benar-benar selesai.\n2022 | Memilih Sejalan | Setelah melewati masa kuliah dan tahun-tahun pertama bekerja, kami memutuskan untuk berjalan searah, bukan sekadar beriringan.\n2026 | Meminang | Danendra datang bersama keluarganya membawa seperangkat lamaran sederhana. Restu dan tangis bahagia kedua orang tua mengiringi langkah itu.\n2027 | Menikah | Insya Allah pada bulan Juni kami mengucap janji suci, lalu pulang sebagai sepasang suami istri."
+    },
+    "features": {
+      "countdown": true,
+      "music": false,
+      "amplop": true,
+      "rsvp": true,
+      "gallery": true,
+      "coverLock": true,
+      "autoScroll": false,
+      "komentar": true,
+      "reservasi": true
+    },
+    "amplop": {
+      "bank": "Bank Mandiri",
+      "account": "1230000000000",
+      "holder": "Danendra Aryasatya"
+    },
+    "amplop2": {
+      "bank": "Bank BCA",
+      "account": "",
+      "holder": "Kinanti Puspita Sari"
+    },
+    "gallery": {
+      "folder": "assets/img/gallery/",
+      "photos": [],
+      "lazy": true
+    },
+    "backgrounds": {
+      "photos": []
+    },
+    "music": {
+      "src": "assets/audio/backsound.mp3",
+      "autoplayBlockedNote": "Ketuk ikon musik untuk memutar lagu"
+    },
+    "rsvp": {
+      "waNumber": "6281234567890",
+      "message": "Assalamualaikum, insya Allah saya akan hadir di hari bahagia Danendra & Kinanti. Terima kasih sudah mengundang saya."
+    },
+    "sender": {
+      "host": "Keluarga Bpk. H. Suryo Wibowo & Keluarga Bpk. Ir. Hendarto Purnomo",
+      "whatsappShare": true
+    },
+    "closing": {
+      "text": "Doa restu dan kehadiran Anda adalah hadiah terindah bagi kami sekeluarga. Kami menantikan waktu untuk berbagi kebahagiaan di hari bahagia kami.",
+      "thanks": "Wassalamualaikum Warahmatullahi Wabarakatuh"
+    }
+  },
+  "settings_schema": {
+    "groups": [
+      {
+        "id": "mempelai",
+        "label": "Mempelai & Orang Tua",
+        "fields": [
+          { "key": "child.name", "label": "Nama Kedua Mempelai (judul undangan)", "type": "text", "required": true, "placeholder": "Contoh: Danendra & Kinanti", "help": "Tampil di sampul surat, judul tab, dan meta berbagi." },
+          { "key": "couple.groom.name", "label": "Nama Lengkap Mempelai Pria", "type": "text", "placeholder": "Contoh: Danendra Aryasatya, S.T." },
+          { "key": "couple.groom.nickname", "label": "Nama Panggilan Pria", "type": "text", "placeholder": "Contoh: Danendra" },
+          { "key": "couple.groom.order", "label": "Urutan Kelahiran Pria", "type": "text", "placeholder": "Contoh: Putra kedua dari" },
+          { "key": "couple.groom.father", "label": "Nama Ayah Mempelai Pria", "type": "text", "placeholder": "Contoh: Bpk. H. Suryo Wibowo" },
+          { "key": "couple.groom.mother", "label": "Nama Ibu Mempelai Pria", "type": "text", "placeholder": "Contoh: Ibu Hj. Ratna Kusuma" },
+          { "key": "couple.groom.photo", "label": "URL Foto Mempelai Pria (opsional)", "type": "url", "help": "Kosongkan agar tampil monogram inisial." },
+          { "key": "couple.bride.name", "label": "Nama Lengkap Mempelai Wanita", "type": "text", "placeholder": "Contoh: Kinanti Puspita Sari, S.Psi." },
+          { "key": "couple.bride.nickname", "label": "Nama Panggilan Wanita", "type": "text", "placeholder": "Contoh: Kinanti" },
+          { "key": "couple.bride.order", "label": "Urutan Kelahiran Wanita", "type": "text", "placeholder": "Contoh: Putri pertama dari" },
+          { "key": "couple.bride.father", "label": "Nama Ayah Mempelai Wanita", "type": "text", "placeholder": "Contoh: Bpk. Ir. Hendarto Purnomo" },
+          { "key": "couple.bride.mother", "label": "Nama Ibu Mempelai Wanita", "type": "text", "placeholder": "Contoh: Ibu Hj. Wiwik Handayani" },
+          { "key": "couple.bride.photo", "label": "URL Foto Mempelai Wanita (opsional)", "type": "url", "help": "Kosongkan agar tampil monogram inisial." }
+        ]
+      },
+      {
+        "id": "acara",
+        "label": "Akad & Resepsi",
+        "fields": [
+          { "key": "event.dateISO", "label": "Tanggal & Jam Utama (hitung mundur & kalender)", "type": "datetime-local", "required": true },
+          { "key": "event.dayLabel", "label": "Label Hari Acara", "type": "text", "placeholder": "Contoh: Sabtu, 12 Juni 2027", "help": "Kosongkan agar terisi otomatis dari tanggal." },
+          { "key": "event.timeLabel", "label": "Waktu Resepsi", "type": "text", "placeholder": "Contoh: 10.00 – 13.00 WIB" },
+          { "key": "event.address", "label": "Alamat Resepsi", "type": "textarea", "placeholder": "Contoh: Griya Andrawina, Jl. Cendana Raya No. 14, Yogyakarta" },
+          { "key": "event.addressDetail", "label": "Detail Lokasi Resepsi", "type": "text", "placeholder": "Contoh: Pendopo utama, sisi timur" },
+          { "key": "event.mapsUrl", "label": "Tautan Google Maps Resepsi", "type": "url" },
+          { "key": "event.dressCode", "label": "Kode Berpakaian", "type": "text", "placeholder": "Contoh: Nuansa marun & emas" },
+          { "key": "event.agenda", "label": "Urutan Acara", "type": "agenda" },
+          { "key": "akad.dateLabel", "label": "Label Hari Akad", "type": "text", "placeholder": "Contoh: Sabtu, 12 Juni 2027" },
+          { "key": "akad.timeLabel", "label": "Waktu Akad", "type": "text", "placeholder": "Contoh: 08.00 - 09.30 WIB" },
+          { "key": "akad.address", "label": "Alamat Akad", "type": "textarea", "placeholder": "Contoh: Masjid Agung Nurul Iman, Jl. Cendana No. 2, Yogyakarta" },
+          { "key": "akad.mapsUrl", "label": "Tautan Google Maps Akad", "type": "url" }
+        ]
+      },
+      {
+        "id": "cerita",
+        "label": "Kutipan & Cerita",
+        "fields": [
+          { "key": "quote", "label": "Ayat atau Kutipan", "type": "textarea", "placeholder": "Tulis ayat atau kutipan singkat untuk tamu…" },
+          { "key": "story.text", "label": "Cerita Kami", "type": "textarea", "help": "Satu baris satu momen dengan format: Tahun | Judul | Cerita" }
+        ]
+      },
+      {
+        "id": "fitur",
+        "label": "Fitur & Kontak",
+        "fields": [
+          { "key": "features", "label": "Fitur Aktif", "type": "features" },
+          { "key": "rsvp.waNumber", "label": "Nomor WhatsApp RSVP", "type": "text", "placeholder": "Contoh: 6281234567890" },
+          { "key": "rsvp.message", "label": "Teks Pesan WhatsApp", "type": "textarea", "placeholder": "Pesan bawaan saat tombol WhatsApp diklik…" },
+          { "key": "sender.host", "label": "Nama Keluarga Pengirim", "type": "text", "placeholder": "Contoh: Keluarga Bpk. H. Suryo Wibowo" }
+        ]
+      },
+      {
+        "id": "hadiah",
+        "label": "Amplop Digital",
+        "fields": [
+          { "key": "amplop.bank", "label": "Bank / E-Wallet 1", "type": "text", "placeholder": "Contoh: Bank Mandiri" },
+          { "key": "amplop.account", "label": "Nomor Rekening 1", "type": "text", "placeholder": "Contoh: 1230000000000" },
+          { "key": "amplop.holder", "label": "Atas Nama 1", "type": "text", "placeholder": "Contoh: Danendra Aryasatya" },
+          { "key": "amplop2.bank", "label": "Bank / E-Wallet 2 (opsional)", "type": "text", "placeholder": "Contoh: Bank BCA" },
+          { "key": "amplop2.account", "label": "Nomor Rekening 2 (opsional)", "type": "text", "help": "Kosongkan bila hanya satu rekening." },
+          { "key": "amplop2.holder", "label": "Atas Nama 2", "type": "text", "placeholder": "Contoh: Kinanti Puspita Sari" }
+        ]
+      },
+      {
+        "id": "penutup",
+        "label": "Penutup",
+        "fields": [
+          { "key": "closing.text", "label": "Kalimat Penutup", "type": "textarea", "placeholder": "Contoh: Doa restu dan kehadiran Anda adalah hadiah terindah bagi kami sekeluarga." },
+          { "key": "closing.thanks", "label": "Salam Penutup", "type": "text", "placeholder": "Contoh: Wassalamualaikum Warahmatullahi Wabarakatuh" }
+        ]
+      }
+    ]
+  }
+}

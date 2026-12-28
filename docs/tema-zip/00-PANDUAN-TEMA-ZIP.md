@@ -263,19 +263,42 @@ Urutan penyusunan `$config`:
    `defaults.backgrounds = []` (array kosong eksplisit) mematikan latar.
 5. **`music.src`** → URL storage bila kolom `music_path` terisi, selain itu
    `themeAsset(defaults.music.src ?? 'assets/audio/wadimor.mp3')`.
-6. **`guest`** → `['name' => …]` hanya bila tamu personal; selain itu key
+6. **`messages`** + **`messagesSummary`** → buku tamu undangan (fitur
+   `komentar`/`reservasi`): maks 50 ucapan approved terbaru
+   (`{id, name, attendance, attendanceLabel, message, time}`, terbaru dulu) dan
+   ringkasan `{hadir, tidak_hadir, ragu, total}`. Kosong/0 bila fitur dimatikan
+   atau tabel `invitation_messages` belum dimigrasi.
+7. **`guest`** → `['name' => …]` hanya bila tamu personal; selain itu key
    di-`unset`. Di Blade selalu tulis `! empty($config['guest']['name'])`.
 
 `themeAsset($path, $folder)`: URL absolut (`http(s)://`) atau path diawali `/`
 dipakai apa adanya; selain itu menjadi `asset("templates/{$folder}/{$path}")`.
 
-`$meta` diisi: `title` = `Undangan Khitanan — {child.name}` (atau `Sunatan` bila
-`event.type` = `sunatan`), `description` = kalimat ajakan + `event.dayLabel`,
-`ogImage` = `themeAsset('assets/img/cover-link-og.jpg')`, `ogUrl` =
-`route('invitation.show', slug)`.
+`$meta` diisi: `title` = `Undangan {tipe} — {child.name}` dengan `{tipe}` dari
+`event.type` (`pernikahan`/`wedding` → `Pernikahan`, `aqiqah` → `Aqiqah`,
+`sunatan` → `Sunatan`, selain itu `Khitanan`); `description` = kalimat ajakan +
+`event.dayLabel`, `ogImage` = `themeAsset('assets/img/cover-link-og.jpg')`,
+`ogUrl` = `route('invitation.show', slug)`.
 
 Key `features` yang dikenal: `countdown`, `music`, `amplop`, `rsvp`, `gallery`,
-`coverLock`, `autoScroll`.
+`coverLock`, `autoScroll`, `komentar` (buku tamu ucapan), `reservasi`
+(konfirmasi kehadiran). Batas validasi `features` di editor =
+`count(FEATURE_KEYS)` (9 key).
+
+`autoScroll` (gulir otomatis per bagian): tema menampilkan tombol ▶ mengambang
+setelah cover dibuka; saat ditekan, halaman melompat ke section berikutnya
+(`main [data-dot]`) setiap 7 detik dengan `scroll-behavior` halus dan berhenti
+sendiri di section terakhir. Interaksi `wheel`/`touchstart`/`pointerdown`/
+`keydown` pengguna menghentikan gulir otomatis. Tema `khitan-classic` memakai
+pola yang sama (tombol ▶/❚❚ + `setInterval` 7 detik).
+
+Buku tamu (`komentar`/`reservasi`): form tema dikirim ke `POST /{slug}/ucapan`
+(route `invitation.message.store`; `@csrf`, honeypot `website`, throttle
+6/menit per IP). Field: `guest_name` (wajib, ≤ 80), `attendance`
+(`hadir|tidak_hadir|ragu`, opsional), `message` (≤ 1000, wajib bila
+`attendance` kosong). Dengan `Accept: application/json` → `201`
+`{status, message: {…}, summary}` atau `422 {errors}`; tanpa JSON → redirect
+`/{slug}#ucapan` + flash `message_status`. Undangan non-published → 404.
 
 ## 9. `settings_schema` — form editor undangan
 
@@ -324,7 +347,7 @@ Tipe field yang dirender editor:
 | `date` | `<input type="date">` | key |
 | `datetime-local` | `<input type="datetime-local">` | key |
 | `agenda` | baris dinamis `time` + `title` | kolom `agenda` |
-| `features` | 7 switch fitur (`FEATURE_KEYS`) | kolom `features` |
+| `features` | 9 switch fitur (`FEATURE_KEYS`) | kolom `features` |
 | `gallery` | hanya penanda — foto dikelola di modul Galeri | — |
 | `audio` | hanya penanda — musik dikelola di modul Musik | — |
 
@@ -346,7 +369,7 @@ disimpan ke `invitations.data` (JSON) pada path bertitik yang sama, sehingga
 otomatis menimpa default tema di `$config` (§8).
 
 Key `features` (dipakai tipe `features`): `countdown`, `music`, `amplop`,
-`rsvp`, `gallery`, `coverLock`, `autoScroll`.
+`rsvp`, `gallery`, `coverLock`, `autoScroll`, `komentar`, `reservasi`.
 
 Jangan memakai key kolom terstruktur (mis. `child.name`) di dua tipe berbeda
 dengan makna lain; update ZIP yang mengganti `settings_schema` juga mengganti

@@ -45,5 +45,7 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('gallery-upload', fn (Request $request): Limit => Limit::perMinute(20)->by($request->user()?->id ?: $request->ip()));
         RateLimiter::for('guest-import', fn (Request $request): Limit => Limit::perMinute(10)->by($request->user()?->id ?: $request->ip()));
         RateLimiter::for('chat-send', fn (Request $request): Limit => Limit::perMinute(20)->by($request->user()?->id ?: $request->ip()));
+        // Buku tamu undangan publik (tamu tanpa akun) — batasi spam per IP.
+        RateLimiter::for('invitation-message', fn (Request $request): Limit => Limit::perMinute(6)->by($request->ip()));
     }
 }

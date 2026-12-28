@@ -87,4 +87,12 @@ class Invitation extends Model
     {
         return $this->hasMany(GalleryPhoto::class);
     }
+
+    /**
+     * Buku tamu (ucapan + reservasi kehadiran) — fitur `komentar`/`reservasi`.
+     */
+    public function messages(): HasMany
+    {
+        return $this->hasMany(InvitationMessage::class);
+    }
 }

@@ -4,7 +4,9 @@ namespace App\Services;
 
 use App\Models\Invitation;
 use App\Models\InvitationGuest;
+use App\Models\InvitationMessage;
 use App\Models\Template;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 
@@ -14,6 +16,22 @@ class InvitationRenderer
      * Durasi throttle hitung view per sesi (menit) — docs/06 §4.
      */
     private const VIEW_THROTTLE_MINUTES = 60;
+
+    /**
+     * Batas ucapan buku tamu yang disuntikkan ke tema (ucapan terbaru dulu).
+     */
+    private const MESSAGE_LIMIT = 50;
+
+    /**
+     * Label tipe acara untuk meta title/description (default: Khitanan).
+     */
+    private const EVENT_TYPE_LABELS = [
+        'pernikahan' => 'Pernikahan',
+        'wedding' => 'Pernikahan',
+        'aqiqah' => 'Aqiqah',
+        'sunatan' => 'Sunatan',
+        'khitanan' => 'Khitanan',
+    ];
 
     /**
      * Render undangan penuh (publik/personal) menjadi view Blade tema.
@@ -67,7 +85,16 @@ class InvitationRenderer
             ? $this->storageUrl($invitation->music_path)
             : $this->themeAsset($config['music']['src'] ?? 'assets/audio/wadimor.mp3', $folder);
 
-        // 6. Tamu personal (link /{slug}/t/{token}) → sapaan cover via cfg.guest.name.
+        // 6. Buku tamu & reservasi (fitur `komentar`/`reservasi`): ucapan
+        //    approved terbaru + ringkasan kehadiran untuk tema. Fitur mati →
+        //    tidak ada query tabel buku tamu sama sekali.
+        $guestbook = ! empty($config['features']['komentar']) || ! empty($config['features']['reservasi']);
+        $config['messages'] = $guestbook ? $this->buildMessages($invitation) : [];
+        $config['messagesSummary'] = $guestbook
+            ? $this->messageSummary($invitation)
+            : ['hadir' => 0, 'tidak_hadir' => 0, 'ragu' => 0, 'total' => 0];
+
+        // 7. Tamu personal (link /{slug}/t/{token}) → sapaan cover via cfg.guest.name.
         if ($guest) {
             $config['guest'] = ['name' => $guest->name];
         } else {
@@ -75,6 +102,65 @@ class InvitationRenderer
         }
 
         return $config;
+    }
+
+    /**
+     * Ringkasan kehadiran dari buku tamu (untuk badge counter tema sekaligus
+     * respons JSON setelah tamu mengirim ucapan/reservasi).
+     *
+     * @return array{hadir: int, tidak_hadir: int, ragu: int, total: int}
+     */
+    public function messageSummary(Invitation $invitation): array
+    {
+        if (! $this->messagesAvailable()) {
+            return ['hadir' => 0, 'tidak_hadir' => 0, 'ragu' => 0, 'total' => 0];
+        }
+
+        $counts = $invitation->messages()
+            ->where('is_approved', true)
+            ->whereNotNull('attendance')
+            ->pluck('attendance')
+            ->countBy();
+
+        $summary = [
+            'hadir' => (int) ($counts['hadir'] ?? 0),
+            'tidak_hadir' => (int) ($counts['tidak_hadir'] ?? 0),
+            'ragu' => (int) ($counts['ragu'] ?? 0),
+        ];
+
+        $summary['total'] = array_sum($summary);
+
+        return $summary;
+    }
+
+    /**
+     * Ucapan/doa tamu terbaru (approved) — kosong bila tabel belum dimigrasi.
+     *
+     * @return array<int, array{id: int, name: string, attendance: ?string, attendanceLabel: ?string, message: ?string, time: ?string}>
+     */
+    private function buildMessages(Invitation $invitation): array
+    {
+        if (! $this->messagesAvailable()) {
+            return [];
+        }
+
+        return $invitation->messages()
+            ->where('is_approved', true)
+            ->orderByDesc('created_at')
+            ->orderByDesc('id')
+            ->limit(self::MESSAGE_LIMIT)
+            ->get()
+            ->map(fn (InvitationMessage $message): array => $message->toGuestArray())
+            ->all();
+    }
+
+    /**
+     * Tabel buku tamu baru ada setelah migrasi rilis — undangan lama tetap
+     * tampil (buku tamu kosong) bila migrasi belum dijalankan.
+     */
+    private function messagesAvailable(): bool
+    {
+        return Schema::hasTable('invitation_messages');
     }
 
     /**
@@ -247,7 +333,7 @@ class InvitationRenderer
      */
     private function buildMeta(Invitation $invitation, array $config): array
     {
-        $eventType = strtolower((string) ($config['event']['type'] ?? 'khitanan')) === 'sunatan' ? 'Sunatan' : 'Khitanan';
+        $eventType = self::EVENT_TYPE_LABELS[strtolower((string) ($config['event']['type'] ?? 'khitanan'))] ?? 'Khitanan';
         $childName = (string) ($config['child']['name'] ?? $invitation->child_name);
         $dayLabel = (string) ($config['event']['dayLabel'] ?? '');
 

@@ -2,6 +2,8 @@
 
 namespace App\Http\Requests\Concerns;
 
+use App\Services\InvitationSchema;
+
 /**
  * Aturan payload editor data undangan (grup dari settings_schema tema):
  * fields[key] (teks), features[subkey] (switch), agenda[] (repeatable).
@@ -14,7 +16,7 @@ trait ValidatesInvitationData
         return [
             'fields' => ['nullable', 'array'],
             'fields.*' => ['nullable', 'string', 'max:5000'],
-            'features' => ['nullable', 'array', 'max:7'],
+            'features' => ['nullable', 'array', 'max:'.count(InvitationSchema::FEATURE_KEYS)],
             'features.*' => ['boolean'],
             'agenda' => ['nullable', 'array', 'max:20'],
             'agenda.*.time' => ['nullable', 'string', 'max:40'],

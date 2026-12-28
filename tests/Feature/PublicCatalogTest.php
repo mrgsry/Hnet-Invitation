@@ -171,6 +171,29 @@ class PublicCatalogTest extends TestCase
         $response->assertSee('Gratis', false);
     }
 
+    public function test_landing_hero_memakai_video_gift_sebagai_pengganti_cover(): void
+    {
+        // Hero landing: video gift jadi latar kanan full-bleed (veil .ds-hero-fade), bukan cover template.
+        $response = $this->get('/');
+
+        $response->assertOk();
+        $response->assertSee('<video data-autoplay-video', false);
+        $response->assertSee('storage/img/bg-gift.mp4', false);
+        $response->assertSee('storage/img/bg-gift-poster.jpg', false);
+        $response->assertSee('ds-hero-fade', false);
+        $response->assertSee('undangan sudah tayang', false);
+    }
+
+    public function test_katalog_tetap_memakai_cover_template(): void
+    {
+        // Katalog tidak ikut memakai video gift — kartu & sorotan tetap menampilkan cover template.
+        $response = $this->get('/katalog');
+
+        $response->assertOk();
+        $response->assertDontSee('bg-gift.mp4', false);
+        $response->assertSee('Pratinjau desain KhitanClassic', false);
+    }
+
     public function test_detail_template_menampilkan_harga_fitur_dan_iframe(): void
     {
         $response = $this->get('/template/khitan-classic');

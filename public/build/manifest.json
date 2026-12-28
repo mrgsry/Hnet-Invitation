@@ -1,11 +1,27 @@
 {
   "resources/css/app.css": {
-    "file": "assets/app-D5wAaI19.css",
+    "file": "assets/app-DVm2KRO5.css",
     "src": "resources/css/app.css",
     "isEntry": true
   },
+  "resources/fonts/great-vibes-latin-400-normal.woff2": {
+    "file": "assets/great-vibes-latin-400-normal-q5-78SH_.woff2",
+    "src": "resources/fonts/great-vibes-latin-400-normal.woff2"
+  },
+  "resources/fonts/playfair-display-latin-wght-normal.woff2": {
+    "file": "assets/playfair-display-latin-wght-normal-BOwq7MWX.woff2",
+    "src": "resources/fonts/playfair-display-latin-wght-normal.woff2"
+  },
+  "resources/fonts/space-grotesk-latin-ext-wght-normal.woff2": {
+    "file": "assets/space-grotesk-latin-ext-wght-normal-D9tNdqV9.woff2",
+    "src": "resources/fonts/space-grotesk-latin-ext-wght-normal.woff2"
+  },
+  "resources/fonts/space-grotesk-latin-wght-normal.woff2": {
+    "file": "assets/space-grotesk-latin-wght-normal-BhU9QXUp.woff2",
+    "src": "resources/fonts/space-grotesk-latin-wght-normal.woff2"
+  },
   "resources/js/app.js": {
-    "file": "assets/app-C9XFtVpI.js",
+    "file": "assets/app-1hEb_68g.js",
     "name": "app",
     "src": "resources/js/app.js",
     "isEntry": true

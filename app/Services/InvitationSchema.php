@@ -37,6 +37,8 @@ class InvitationSchema
         'gallery' => 'Galeri Foto',
         'coverLock' => 'Cover Terkunci',
         'autoScroll' => 'Gulir Otomatis',
+        'komentar' => 'Buku Tamu (Ucapan)',
+        'reservasi' => 'Reservasi Kehadiran',
     ];
 
     /**

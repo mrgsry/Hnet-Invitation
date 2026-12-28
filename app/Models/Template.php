@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -54,6 +55,39 @@ class Template extends Model
     public function orders(): HasMany
     {
         return $this->hasMany(Order::class);
+    }
+
+    /**
+     * Pool slide sorotan publik (landing & katalog, docs/05 §2): template
+     * unggulan lebih dulu, kekurangan slot diisi template aktif lain supaya
+     * carousel tetap punya beberapa desain untuk dipilih pengunjung.
+     */
+    public static function spotlightPool(int $limit): Collection
+    {
+        $featured = static::query()
+            ->with('category')
+            ->where('is_active', true)
+            ->where('is_featured', true)
+            ->orderBy('sort_order')
+            ->orderBy('id')
+            ->take($limit)
+            ->get();
+
+        if ($featured->count() >= $limit) {
+            return $featured;
+        }
+
+        $fill = static::query()
+            ->with('category')
+            ->where('is_active', true)
+            ->where('is_featured', false)
+            ->whereNotIn('id', $featured->pluck('id'))
+            ->orderBy('sort_order')
+            ->orderBy('id')
+            ->take($limit - $featured->count())
+            ->get();
+
+        return $featured->concat($fill)->values();
     }
 
     /**
